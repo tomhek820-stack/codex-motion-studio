@@ -189,8 +189,8 @@ const Results: React.FC = () => {
       <div style={{display:"flex",alignItems:"baseline",gap:15,marginTop:34}}><div style={{color:theme.colors.primary,fontSize:86,fontWeight:800,fontVariantNumeric:"tabular-nums"}}>+{Math.round(count)}%</div><div dir="rtl" style={{color:theme.colors.text,fontSize:24}}>كفاءة تشغيلية</div></div>
       <svg viewBox="0 0 700 330" width="100%" height="330" style={{marginTop:12}}>
         {[0,1,2,3].map(i=><line key={i} x1="40" y1={55+i*65} x2="680" y2={55+i*65} stroke="rgba(255,255,255,.1)" strokeDasharray="5 8"/>)}
-        {bars.map((v,i)=>{const h=v*1.65*interpolate(enter(frame, fps,24+i*3,100),[0,1],[0,1],{extrapolateLeft:"clamp",extrapolateRight:"clamp"});return <rect key={i} x={55+i*86} y={270-h} width="44" height={h} rx="8" fill={theme.colors.primary} opacity=".85"/>})}
-        <polyline points={points} fill="none" stroke={theme.colors.accent} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="900" strokeDashoffset={interpolate(enter(frame, fps,36,75),[0,1],[900,0],{extrapolateLeft:"clamp",extrapolateRight:"clamp"})}/>
+        {bars.map((v,i)=>{const h=v*1.65*interpolate(enter(frame, fps,24+i*3,100),[0,1],[0,1],{easing:Easing.out(Easing.cubic),extrapolateLeft:"clamp",extrapolateRight:"clamp"});return <rect key={i} x={55+i*86} y={270-h} width="44" height={h} rx="8" fill={theme.colors.primary} opacity=".85"/>})}
+        <polyline points={points} fill="none" stroke={theme.colors.accent} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="900" strokeDashoffset={interpolate(enter(frame, fps,36,75),[0,1],[900,0],{easing:Easing.out(Easing.cubic),extrapolateLeft:"clamp",extrapolateRight:"clamp"})}/>
         <circle cx="596" cy="105" r="8" fill={theme.colors.accent}/>
       </svg>
       <div dir="rtl" style={{display:"flex",justifyContent:"space-between",color:theme.colors.muted,fontSize:18}}><span>قبل الأتمتة</span><span>بعد الأتمتة</span><span>نمو مستمر</span></div>
@@ -216,7 +216,7 @@ const Finale: React.FC = () => {
   const frame=useCurrentFrame();
   const fps = useVideoConfig().fps;
   const p=enter(frame, fps,3,90);
-  const reveal=interpolate(enter(frame, fps,0,80),[0,1],[0,155],{extrapolateLeft:"clamp",extrapolateRight:"clamp"});
+  const reveal=interpolate(enter(frame, fps,0,80),[0,1],[0,155],{easing:Easing.out(Easing.cubic),extrapolateLeft:"clamp",extrapolateRight:"clamp"});
   return <AbsoluteFill>
     <Mesh variant={4}/>
     <div style={{position:"absolute",left:0,right:0,top:0,bottom:0,clipPath:`circle(${reveal}% at 50% 48%)`,background:"radial-gradient(circle at 50% 45%, rgba(33,75,130,.6), rgba(5,10,20,.88) 60%)"}}/>
