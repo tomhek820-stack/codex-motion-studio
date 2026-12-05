@@ -25,7 +25,7 @@ try {
   if(parsed.length){source=parsed;hasSrt=true;}
   else if(process.argv.includes("--require-srt")) throw new Error("subtitles.srt contained no valid cues");
 } catch(error) { if(process.argv.includes("--require-srt")) throw error; console.warn("SRT unavailable: using narration fallback estimates."); }
-const normalize=(v)=>v.toLocaleLowerCase("en").replace(/[ًٌٍَُِّْـ]/g,"").replace(/[أإآ]/g,"ا").replace(/[^\\p{L}\\p{N}]+/gu,"");
+const normalize=(v)=>v.toLocaleLowerCase("en").replace(/[ًٌٍَُِّْـ]/g,"").replace(/[أإآ]/g,"ا").replace(/[^\p{L}\p{N}]+/gu,"");
 const wordTokens=source.flatMap(cue=>{
   const words=cue.text.split(/\s+/).filter(Boolean);
   const weights=words.map(w=>Math.max(1,w.replace(/[^\p{L}\p{N}]/gu,"").length));
