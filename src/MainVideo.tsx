@@ -375,13 +375,13 @@ export const MainVideo: React.FC = () => {
   return (
     <AbsoluteFill style={{background:theme.colors.background,fontFamily:theme.fonts.arabic,overflow:"hidden"}}>
       <Backdrop/>
-      <ThreeDimensionalStage/>
       <AbsoluteFill style={{filter:"blur(18px)",opacity:.42,transform:"scale(1.12)"}}>
         <FloatingOrb x={-40} y={490} size={260} delay={10}/>
         <FloatingOrb x={850} y={1050} size={210} delay={25}/>
         <FloatingOrb x={60} y={1480} size={180} delay={40}/>
       </AbsoluteFill>
       <AbsoluteFill style={{transform:"translate("+cameraX+"px,"+cameraY+"px) scale("+cameraScale+")",transformOrigin:"50% 48%"}}>
+        <ThreeDimensionalStage/>
         <SharedCore/>
         <BrandChip/>
         <IntroOrbit/>
