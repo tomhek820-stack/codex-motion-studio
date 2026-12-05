@@ -51,8 +51,8 @@ const beats = {
   results: findBeat(["شروحات واضحة", "أدوات ذكية", "تختصر وقتك"], 24),
   finale: findBeat(["اشترك", "فعّل الجرس"], 39),
 };
-const output = "/* Generated from public/subtitles.srt by scripts/prepare-captions.mjs. */\\n" +
-  "export const generatedCaptions = " + JSON.stringify(captions, null, 2) + " as const;\\n" +
-  "export const generatedBeats = " + JSON.stringify(beats, null, 2) + " as const;\\n";
+const output = "/* Generated from public/subtitles.srt by scripts/prepare-captions.mjs. */\n" +
+  "export const generatedCaptions = " + JSON.stringify(captions, null, 2) + " as const;\n" +
+  "export const generatedBeats = " + JSON.stringify(beats, null, 2) + " as const;\n";
 await writeFile(new URL("../src/generated-captions.ts", import.meta.url), output, "utf8");
 console.log("Prepared " + captions.length + " Arabic caption cues and six narration-synced visual beats.");
