@@ -179,10 +179,10 @@ const Intelligence: React.FC = () => {
 
 const CodeEditor: React.FC = () => {
   const f=useCurrentFrame();
-  const ts='const assistant = await ai.create({';
-  const py='result = model.generate("حلّل البيانات")';
-  const a=ts.slice(0,Math.max(0,Math.min(ts.length,Math.floor((f-28)*1.1))));
-  const b=py.slice(0,Math.max(0,Math.min(py.length,Math.floor((f-95)*1.15))));
+  const ts='const assistant = await ai.create({\n  model: "smart-helper",\n  language: "ar",\n  tools: ["search", "analyze"]\n});';
+  const py='result = model.generate("حلّل البيانات")\nprint(result)';
+  const a=ts.slice(0,Math.max(0,Math.min(ts.length,Math.floor((f-28)*1.25))));
+  const b=py.slice(0,Math.max(0,Math.min(py.length,Math.floor((f-125)*1.3))));
   const cursor=Math.floor(f/15)%2===0;
   return <div style={{position:"absolute",top:590,left:65,right:65}}>
     <div style={{borderRadius:26,overflow:"hidden",background:"#0a1324",border:"1px solid "+theme.colors.border,boxShadow:"0 30px 75px rgba(0,0,0,.42)"}}>
@@ -192,15 +192,10 @@ const CodeEditor: React.FC = () => {
         <span style={{marginLeft:"auto",color:theme.colors.accent,fontSize:18}}>TYPESCRIPT</span>
       </div>
       <div style={{padding:"30px 34px 22px",fontFamily:"monospace",fontSize:25,lineHeight:1.9,color:"#d8e5f8",direction:"ltr",textAlign:"left",minHeight:220}}>
-        <div><span style={{color:"#9a8cff"}}>const</span> <span style={{color:"#6ed6d1"}}>assistant</span> = <span style={{color:"#9a8cff"}}>await</span> ai.create({"{"}</div>
-        <div style={{paddingLeft:42,color:"#f3c77b"}}>model: <span style={{color:"#a9d98b"}}>"smart-helper"</span>,</div>
-        <div style={{paddingLeft:42,color:"#f3c77b"}}>language: <span style={{color:"#a9d98b"}}>"ar"</span>,</div>
-        <div style={{paddingLeft:42,color:"#f3c77b"}}>tools: [<span style={{color:"#a9d98b"}}>"search"</span>, <span style={{color:"#a9d98b"}}>"analyze"</span>]</div>
-        <div>{"});"} <span style={{opacity:cursor?1:0,color:theme.colors.accent}}>▌</span></div>
+        <div style={{whiteSpace:"pre-wrap"}}>{a}<span style={{opacity:cursor?1:0,color:theme.colors.accent}}>▌</span></div>
         <div style={{height:1,background:"#263956",margin:"15px 0"}}/>
         <div style={{color:"#91a8c9",fontSize:18}}># Python • تحليل سريع</div>
-        <div><span style={{color:"#9a8cff"}}>result</span> = model.generate(<span style={{color:"#a9d98b"}}>"حلّل البيانات"</span>)</div>
-        <div style={{color:theme.colors.accent}}>{b}{cursor?"▌":""}</div>
+        <div style={{whiteSpace:"pre-wrap",color:"#a9d98b"}}>{b}{cursor?"▌":""}</div>
       </div>
       <div style={{height:52,background:"#101d34",display:"flex",alignItems:"center",padding:"0 24px",color:"#8ca3c8",fontSize:18}}>● Connected <span style={{marginLeft:"auto"}}>UTF-8  |  Ln 08, Col 24</span></div>
     </div>
