@@ -30,9 +30,15 @@ jobs:
 
       - name: Generate Arabic voiceover and synced subtitles (if narration.txt exists)
         run: |
+          mkdir -p public/sfx
           if [ -s narration.txt ]; then
             pip install --quiet edge-tts
-            edge-tts --voice ar-SA-HamedNeural --rate=+5% -f narration.txt --write-media public/voiceover.mp3 --write-subtitles public/subtitles.srt
+            edge-tts --voice ar-SA-HamedNeural --rate=-3% -f narration.txt --write-media public/voiceover.mp3 --write-subtitles public/subtitles.srt
+            test -s public/voiceover.mp3
+            test -s public/subtitles.srt
+          else
+            echo 'narration.txt is required to generate the voiceover and subtitles.' >&2
+            exit 1
           fi
 
       - name: Install dependencies
@@ -85,4 +91,6 @@ jobs:
             out/MainVideo.mp4
             out/previews/*.png
             public/sfx/*.wav
+            public/voiceover.mp3
+            public/subtitles.srt
           retention-days: 14
