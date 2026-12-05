@@ -1,4 +1,4 @@
-import { readFile, writeFile, access } from "node:fs/promises";
+import { readFile, writeFile, access, mkdir } from "node:fs/promises";
 
 const fallback = [
   { start: 0, end: 5.5, text: "في عالم يتسارع فيه كل شيء، لم تعد التقنية مجرد أدوات، بل أصبحت فرصاً تصنع المستقبل" },
@@ -83,6 +83,7 @@ const output = "/* Generated from public/subtitles.srt by scripts/prepare-captio
   "export const generatedBeats = " + JSON.stringify(beats, null, 2) + " as const;\n";
 await writeFile(new URL("../src/generated-captions.ts", import.meta.url), output, "utf8");
 
+await mkdir(new URL("../public/", import.meta.url), { recursive: true });
 const voiceoverPath = new URL("../public/voiceover.mp3", import.meta.url);
 let hasVoiceover = true;
 try { await access(voiceoverPath); } catch { hasVoiceover = false; }
