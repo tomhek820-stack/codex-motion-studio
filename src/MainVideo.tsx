@@ -90,10 +90,10 @@ const FloatingOrb: React.FC<{x:number;y:number;size:number;delay:number}> = ({x,
 
 const BrandChip: React.FC = () => {
   const f=useCurrentFrame(); const {fps}=useVideoConfig();
-  const p=pop(f,5,fps);
+  const p=1;
   const pulse=1+Math.sin(f/11)*.018;
   return <div style={{position:"absolute",top:290,left:90,right:90,display:"flex",alignItems:"center",justifyContent:"center",gap:30,
-    opacity:show(f,0,18,125,155),transform:"translateY("+interpolate(p,[0,1],[45,0])+"px) scale("+p*pulse+")"}}>
+    opacity:1,transform:"translateY("+Math.sin(f/18)*3+"px) scale("+pulse+")"}}>
     <div style={{width:150,height:150,borderRadius:38,background:"linear-gradient(145deg,#122c50,#08172b)",
       border:"2px solid rgba(0,229,255,.72)",boxShadow:"0 0 55px rgba(0,229,255,.18)",display:"flex",alignItems:"center",justifyContent:"center"}}>
       <svg viewBox="0 0 120 120" width="112" height="112">
@@ -106,6 +106,47 @@ const BrandChip: React.FC = () => {
       <div style={{fontSize:76,fontWeight:800,color:theme.colors.text,lineHeight:1.2}}>أبو محمد <span style={{color:theme.colors.accent}}>تك</span></div>
       <div style={{fontSize:29,color:theme.colors.muted,marginTop:12}}>التقنية تتطور… كن في المقدمة</div>
     </div>
+  </div>;
+};
+
+const IntroOrbit: React.FC = () => {
+  const f=useCurrentFrame();
+  const spin=f*1.35;
+  const pulse=.72+Math.sin(f/5)*.16;
+  return <div style={{position:"absolute",left:85,right:85,top:455,height:720,pointerEvents:"none"}}>
+    <svg viewBox="0 0 910 720" width="100%" height="100%">
+      <defs>
+        <radialGradient id="introChipGlow"><stop stopColor="#00E5FF" stopOpacity=".34"/><stop offset="1" stopColor="#258BFF" stopOpacity="0"/></radialGradient>
+        <linearGradient id="introChipMetal"><stop stopColor="#1c5b83"/><stop offset=".5" stopColor="#0d2948"/><stop offset="1" stopColor="#174d75"/></linearGradient>
+      </defs>
+      <circle cx="455" cy="350" r="300" fill="url(#introChipGlow)" opacity={pulse}/>
+      <g transform={"translate(455 350) rotate("+spin+")"}>
+        <circle r="270" fill="none" stroke="#258BFF" strokeWidth="3" strokeDasharray="7 18" opacity=".7"/>
+        <circle r="230" fill="none" stroke="#00E5FF" strokeWidth="2" strokeDasharray="44 16 8 16" opacity=".75"/>
+        {Array.from({length:12}).map((_,i)=><g key={i} transform={"rotate("+(i*30)+" )"}>
+          <path d="M0-278v-28" stroke="#00E5FF" strokeWidth="6" strokeLinecap="round"/>
+          <circle cx="0" cy="-318" r="7" fill="#00E5FF"/>
+        </g>)}
+      </g>
+      <g transform={"translate(455 350) rotate("+(-spin*.42)+")"}>
+        <rect x="-132" y="-132" width="264" height="264" rx="34" fill="url(#introChipMetal)" stroke="#00E5FF" strokeWidth="6"/>
+        <rect x="-92" y="-92" width="184" height="184" rx="20" fill="#071629" stroke="#4b9ac0" strokeWidth="3"/>
+        <path d="M-55-48h110v96H-55z" fill="#0e3151" stroke="#258BFF" strokeWidth="3"/>
+        <path d="M-32-17h64M-32 0h64M-32 17h42" stroke="#00E5FF" strokeWidth="7" strokeLinecap="round"/>
+        {Array.from({length:8}).map((_,i)=><g key={i} transform={"rotate("+(i*45)+" )"}>
+          <path d="M0-132v-25" stroke="#00E5FF" strokeWidth="9" strokeLinecap="round"/>
+        </g>)}
+      </g>
+      <g transform={"translate(140 170) rotate("+(-spin*.7)+")"}>
+        <circle r="72" fill="#0b1e35" stroke="#00E5FF" strokeWidth="4"/>
+        <path d="M-34-22  -55 0l21 22M34-22 55 0 34 22M12-38-12 38" fill="none" stroke="#00E5FF" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round"/>
+      </g>
+      <g transform={"translate(770 535) rotate("+(spin*.55)+")"}>
+        <circle r="70" fill="#0b1e35" stroke="#258BFF" strokeWidth="4"/>
+        <path d="M-40-8h80M-28-28h56M-28 12h56M-14 32h28" stroke="#00E5FF" strokeWidth="7" strokeLinecap="round"/>
+      </g>
+      <path d="M218 198Q300 115 365 205M545 485Q640 585 705 545" fill="none" stroke="#00E5FF" strokeWidth="4" strokeDasharray="10 13" opacity=".8"/>
+    </svg>
   </div>;
 };
 
@@ -136,9 +177,9 @@ const SharedCore: React.FC = () => {
 
 const PhoneCloud: React.FC = () => {
   const f=useCurrentFrame(); const {fps}=useVideoConfig();
-  const p=show(f,145,185,360,405);
+  const p=show(f,120,138,285,303);
   const bob=Math.sin(f/13)*10;
-  return <div style={{position:"absolute",left:90,right:90,top:600,height:760,opacity:p,transform:"translateY("+(40*(1-p)+bob)+"px) scale("+(0.9+p*.1)+")"}}>
+  return <div style={{position:"absolute",left:90,right:90,top:565,height:760,opacity:p,transform:"translateY("+(40*(1-p)+bob)+"px) scale("+(0.9+p*.1)+")"}}>
     <svg viewBox="0 0 900 760" width="100%" height="100%">
       <defs><linearGradient id="phoneGrad" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#173a62"/><stop offset="1" stopColor="#08172b"/></linearGradient></defs>
       <path d="M340 270 C180 130 70 225 90 335 C-5 390 55 515 165 510 H315" fill="none" stroke="#00E5FF" strokeWidth="5" strokeDasharray="12 14" opacity=".8"/>
@@ -168,10 +209,10 @@ const PhoneCloud: React.FC = () => {
 
 const NeuralBrain: React.FC = () => {
   const f=useCurrentFrame();
-  const p=show(f,360,400,625,675);
+  const p=show(f,270,288,435,453);
   const nodes:[number,number][]=[[130,130],[130,300],[130,470],[310,65],[310,220],[310,390],[310,545],[500,130],[500,300],[500,470],[680,220],[680,390]];
   const edges:[number,number][]=[[0,3],[0,4],[1,3],[1,4],[1,5],[2,5],[2,6],[3,7],[3,8],[4,7],[4,8],[4,9],[5,8],[5,9],[6,9],[7,10],[8,10],[8,11],[9,11]];
-  return <div style={{position:"absolute",top:575,left:90,right:90,height:760,opacity:p,transform:"scale("+(0.94+p*.06)+") translateY("+(25*(1-p))+"px)"}}>
+  return <div style={{position:"absolute",top:565,left:90,right:90,height:760,opacity:p,transform:"scale("+(0.94+p*.06)+") translateY("+(25*(1-p))+"px)"}}>
     <svg viewBox="0 0 850 680" width="100%" height="100%">
       {edges.map(([a,b],i)=><g key={i}>
         <line x1={nodes[a][0]} y1={nodes[a][1]} x2={nodes[b][0]} y2={nodes[b][1]} stroke="#258BFF" strokeWidth="3" opacity=".48"/>
@@ -188,13 +229,13 @@ const NeuralBrain: React.FC = () => {
 };
 
 const CodeTerminal: React.FC = () => {
-  const f=useCurrentFrame(); const p=show(f,610,650,870,900);
+  const f=useCurrentFrame(); const p=show(f,420,438,585,603);
   const code='const idea = await AI.create({\\n  goal: "build something useful",\\n  language: "Arabic",\\n  tools: ["learn", "create"]\\n});';
   const visible=code.slice(0,Math.max(0,Math.min(code.length,Math.floor((f-660)*1.15))));
   const py='> npm run build\\n> Project compiled successfully';
   const terminal=py.slice(0,Math.max(0,Math.min(py.length,Math.floor((f-770)*1.8))));
   const rotate=f*1.1;
-  return <div style={{position:"absolute",top:595,left:58,right:58,opacity:p,transform:"translateY("+(25*(1-p))+"px) scale("+(0.94+p*.06)+")"}}>
+  return <div style={{position:"absolute",top:565,left:58,right:58,opacity:p,transform:"translateY("+(25*(1-p))+"px) scale("+(0.94+p*.06)+")"}}>
     <div style={{height:650,borderRadius:30,overflow:"hidden",background:"#071326",border:"1px solid rgba(0,229,255,.35)",boxShadow:"0 35px 85px rgba(0,0,0,.42)"}}>
       <div style={{height:65,display:"flex",alignItems:"center",gap:12,padding:"0 24px",background:"#152943"}}>
         <i style={{width:13,height:13,borderRadius:20,background:"#f07178"}}/><i style={{width:13,height:13,borderRadius:20,background:"#e8b45b"}}/><i style={{width:13,height:13,borderRadius:20,background:"#54c69a"}}/>
@@ -218,10 +259,10 @@ const CodeTerminal: React.FC = () => {
 
 const ValueCards: React.FC = () => {
   const f=useCurrentFrame(); const {fps}=useVideoConfig();
-  const p=show(f,860,900,1065,1105);
+  const p=show(f,570,588,765,783);
   const items=[{title:"شروحات عملية",detail:"خطوات واضحة"},{title:"أدوات ذكية",detail:"وقت وجهد أقل"},{title:"مشاريع حقيقية",detail:"تعلّم بالتطبيق"}];
   const bars=[38,54,46,73,65,88,100];
-  return <div style={{position:"absolute",top:590,left:52,right:52,opacity:p,transform:"translateY("+(35*(1-p))+"px)"}}>
+  return <div style={{position:"absolute",top:570,left:52,right:52,opacity:p,transform:"translateY("+(35*(1-p))+"px)"}}>
     <div dir="rtl" lang="ar" style={{fontSize:49,fontWeight:800,color:"#fff",textAlign:"center",marginBottom:35}}>معرفة تتحول إلى إنجاز</div>
     <div style={{display:"flex",justifyContent:"center",gap:16}}>
       {items.map((item,i)=>{const q=pop(f,875+i*6,fps);return <div key={item.title} style={{width:300,height:190,borderRadius:24,padding:"20px 12px",boxSizing:"border-box",background:"linear-gradient(145deg,#142542,#09172b)",border:"1px solid rgba(0,229,255,.25)",textAlign:"center",opacity:q,transform:"translateY("+interpolate(q,[0,1],[35,0])+"px) scale("+(0.93+q*.07)+")"}}>
@@ -244,7 +285,7 @@ const ValueCards: React.FC = () => {
 
 const Finale: React.FC = () => {
   const f=useCurrentFrame(); const {fps}=useVideoConfig();
-  const p=show(f,1045,1095,1400,1410);
+  const p=show(f,750,780,1400,1410);
   const bell=spring({frame:f-1190,fps,config:{damping:7,stiffness:240,mass:.45}});
   return <div style={{position:"absolute",top:510,left:50,right:50,opacity:p,transform:"translateY("+(45*(1-p))+"px) scale("+(0.94+p*.06)+")",textAlign:"center"}}>
     <div style={{margin:"0 auto 24px",width:160,height:160,borderRadius:44,background:"linear-gradient(145deg,#17385f,#09172b)",border:"2px solid #00E5FF",display:"flex",alignItems:"center",justifyContent:"center",boxShadow:"0 0 65px rgba(0,229,255,.2)"}}>
@@ -290,6 +331,7 @@ export const MainVideo: React.FC = () => {
       <AbsoluteFill style={{transform:"translate("+cameraX+"px,"+cameraY+"px) scale("+cameraScale+")",transformOrigin:"50% 48%"}}>
         <SharedCore/>
         <BrandChip/>
+        <IntroOrbit/>
         <PhoneCloud/>
         <NeuralBrain/>
         <CodeTerminal/>
