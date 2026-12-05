@@ -15,7 +15,7 @@ type Caption = { start: number; end: number; text: string };
 const FPS = 30;
 const beatFrame = (key: keyof typeof generatedBeats) => generatedBeats[key] * FPS;
 const beatWindow = (key: keyof typeof generatedBeats, next: keyof typeof generatedBeats, frame: number) => {
-  const start = beatFrame(key), end = beatFrame(next);
+  const start = beatFrame(key), end = Math.max(beatFrame(next), start + 60);
   return show(frame, start, start + 16, Math.max(start + 17, end - 12), end);
 };
 const clamp = { extrapolateLeft: "clamp" as const, extrapolateRight: "clamp" as const };
