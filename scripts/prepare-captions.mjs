@@ -55,13 +55,22 @@ const findBeat = (terms, fallback) => {
   const cue = captions.find((item) => terms.some((term) => item.text.includes(term)));
   return cue ? cue.start : fallback;
 };
-const beats = {
+const rawBeats = {
   tech: findBeat(["التقنية", "فرصاً", "الأجهزة"], 0),
-  brand: findBeat(["أبو محمد تك", "في أبو محمد"], 2.5),
-  ai: findBeat(["الذكاء الاصطناعي", "الذكاء", "البيانات"], 10),
+  brand: findBeat(["أبو محمد تك", "في أبو محمد"], 5.5),
+  ai: findBeat(["الذكاء الاصطناعي", "الذكاء", "البيانات"], 11),
   code: findBeat(["البرمجة", "أول سطر", "تطبيقات حقيقية"], 20),
-  results: findBeat(["شروحات واضحة", "تجارب عملية", "أدوات"], 29),
-  finale: findBeat(["اشترك", "فعّل الجرس"], 39),
+  results: findBeat(["شروحات واضحة", "تجارب عملية", "تختصر وقتك"], 29),
+  finale: findBeat(["اشترك", "فعّل الجرس"], 41),
+};
+// Preserve the narration order even if a broad word appears in an earlier cue.
+const beats = {
+  tech: Math.max(0, rawBeats.tech),
+  brand: Math.max(rawBeats.brand, rawBeats.tech + 2),
+  ai: Math.max(rawBeats.ai, rawBeats.brand + 2),
+  code: Math.max(rawBeats.code, rawBeats.ai + 2),
+  results: Math.max(rawBeats.results, rawBeats.code + 2),
+  finale: Math.max(rawBeats.finale, rawBeats.results + 2),
 };
 const output = "/* Generated from public/subtitles.srt by scripts/prepare-captions.mjs. */\n" +
   "export const generatedCaptions = " + JSON.stringify(captions, null, 2) + " as const;\n" +
