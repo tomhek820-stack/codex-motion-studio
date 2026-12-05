@@ -122,7 +122,7 @@ const IntroOrbit: React.FC = () => {
   const reveal=smooth(f,start,start+42);
   const spin=f*1.35;
   const pulse=.72+Math.sin(f/5)*.16;
-  return <div style={{position:"absolute",left:85,right:85,top:455,height:720,pointerEvents:"none"}}>
+  return <div style={{position:"absolute",left:85,right:85,top:455,height:720,pointerEvents:"none",opacity:reveal,transform:"scale("+(0.94+reveal*.06)+")"}}>
     <svg viewBox="0 0 910 720" width="100%" height="100%">
       <defs>
         <radialGradient id="introChipGlow"><stop stopColor="#00E5FF" stopOpacity=".34"/><stop offset="1" stopColor="#258BFF" stopOpacity="0"/></radialGradient>
