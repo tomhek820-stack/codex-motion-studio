@@ -45,5 +45,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: MainVideo
-          path: out/video.mp4
+          path: out/MainVideo.mp4
           retention-days: 14
