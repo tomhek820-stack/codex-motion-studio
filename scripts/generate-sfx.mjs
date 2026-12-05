@@ -34,7 +34,21 @@ const noise = (i) => {
   x ^= x + Math.imul(x ^ (x >>> 7), x | 61);
   return ((x ^ (x >>> 14)) >>> 0) / 2147483648 - 1;
 };
+// A quiet, deterministic stereo-like synth bed rendered as mono 16-bit PCM.
+const ambientDuration = 45;
+let lowState = 0;
+const ambient = wavBuffer(ambientDuration, (t, i) => {
+  const pulse = 0.5 + 0.5 * Math.sin(2 * Math.PI * 0.72 * t);
+  const chord = Math.sin(2 * Math.PI * 55 * t) * 0.42 +
+    Math.sin(2 * Math.PI * 82.41 * t) * 0.24 +
+    Math.sin(2 * Math.PI * 110 * t) * 0.18 +
+    Math.sin(2 * Math.PI * 164.81 * t) * 0.10;
+  lowState += (noise(i) * 0.018 - lowState) * 0.018;
+  const fade = Math.min(1, t / 1.8, (ambientDuration - t) / 2.2);
+  return (chord * (0.52 + pulse * 0.12) + lowState * 0.18) * Math.max(0, fade) * 0.32;
+});
 const files = {
+  "ambient-bed.wav": ambient,
   "impact.wav": wavBuffer(0.9, (t, i) => {
     const low = Math.sin(2 * Math.PI * (48 + 90 * Math.exp(-t * 8)) * t);
     return (low * Math.exp(-t * 7) * .8 + noise(i) * Math.exp(-t * 32) * .22 +
