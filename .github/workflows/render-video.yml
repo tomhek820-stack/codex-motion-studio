@@ -41,6 +41,9 @@ jobs:
             exit 1
           fi
 
+      - name: Parse generated SRT into deterministic caption data
+        run: node scripts/prepare-captions.mjs --require-srt
+
       - name: Install dependencies
         run: npm install
 
