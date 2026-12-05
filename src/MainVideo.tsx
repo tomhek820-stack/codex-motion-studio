@@ -301,9 +301,9 @@ export const MainVideo: React.FC = () => {
       <Sequence from={0}><Audio src={staticFile("sfx/impact.wav")} volume={0.11}/></Sequence>
       <Sequence from={145}><Audio src={staticFile("sfx/whoosh.wav")} volume={0.10}/></Sequence>
       <Sequence from={360}><Audio src={staticFile("sfx/whoosh.wav")} volume={0.10}/></Sequence>
-      <Sequence from={610}><Audio src={staticFile("sfx/keyboard.wav")} volume={0.075}/></Sequence>
+      <Sequence from={610}><Audio src={staticFile("sfx/keyboard.wav")} volume={0.355}/></Sequence>
       <Sequence from={860}><Audio src={staticFile("sfx/whoosh.wav")} volume={0.09}/></Sequence>
-      <Sequence from={1045}><Audio src={staticFile("sfx/chime.wav")} volume={0.12}/></Sequence>
+      <Sequence from={1045}><Audio src={staticFile("sfx/chime.wav")} volume={0.174}/></Sequence>
       <CaptionTrack/>
     </AbsoluteFill>
   );
