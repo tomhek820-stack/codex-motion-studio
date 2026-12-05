@@ -23,6 +23,18 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Setup Python for Arabic Neural TTS
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Generate Arabic voiceover and synced subtitles (if narration.txt exists)
+        run: |
+          if [ -s narration.txt ]; then
+            pip install --quiet edge-tts
+            edge-tts --voice ar-SA-HamedNeural --rate=+5% -f narration.txt --write-media public/voiceover.mp3 --write-subtitles public/subtitles.srt
+          fi
+
       - name: Install dependencies
         run: npm install
 
