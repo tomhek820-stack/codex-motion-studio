@@ -4,6 +4,7 @@ import "@fontsource/cairo/800.css";
 import React from "react";
 import {
   AbsoluteFill,
+  Easing,
   Sequence,
   interpolate,
   spring,
@@ -25,7 +26,7 @@ const LAST_SCENE = 150;
 
 const enter = (frame: number, fps: number, delay = 0, stiffness = 125) =>
   spring({ frame: frame - delay, fps, config: { damping: 16, stiffness, mass: 0.8 } });
-const rise = (p: number, distance = 48) => interpolate(p, [0, 1], [distance, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+const rise = (p: number, distance = 48) => interpolate(p, [0, 1], [distance, 0], { easing: Easing.out(Easing.cubic), extrapolateLeft: "clamp", extrapolateRight: "clamp" });
 
 const Mesh: React.FC<{ variant?: number }> = ({ variant = 0 }) => {
   const frame = useCurrentFrame();
@@ -46,6 +47,7 @@ const Mesh: React.FC<{ variant?: number }> = ({ variant = 0 }) => {
 
 const Texture: React.FC = () => {
   const frame = useCurrentFrame();
+  const fps = useVideoConfig().fps;
   return <AbsoluteFill style={{ pointerEvents: "none", zIndex: 20, background:
     "radial-gradient(ellipse at center, transparent 48%, rgba(0,0,0,.42) 100%)",
     opacity: 0.9 }}>
@@ -58,6 +60,7 @@ const Texture: React.FC = () => {
 
 const Copy: React.FC<{ eyebrow: string; title: string; detail: string; delay?: number }> = ({ eyebrow, title, detail, delay = 8 }) => {
   const frame = useCurrentFrame();
+  const fps = useVideoConfig().fps;
   const p = enter(frame, fps, delay);
   return <div dir="rtl" lang="ar" style={{ position: "absolute", right: 190, top: 300, width: 820, textAlign: "right", opacity: p, transform: `translateY(${rise(p)}px) scale(${0.96 + p * 0.04})` }}>
     <div style={{ color: theme.colors.accent, fontSize: 24, fontWeight: 700, letterSpacing: 2, marginBottom: 22 }}>{eyebrow}</div>
@@ -68,6 +71,7 @@ const Copy: React.FC<{ eyebrow: string; title: string; detail: string; delay?: n
 
 const Brain: React.FC = () => {
   const frame = useCurrentFrame();
+  const fps = useVideoConfig().fps;
   const pulse = 1 + Math.sin(frame / 7) * 0.035;
   return <svg viewBox="0 0 520 520" width="510" height="510" style={{ position: "absolute", left: 210, top: 260, transform: `scale(${pulse})`, filter: `drop-shadow(0 0 24px ${theme.colors.primary}88)` }}>
     <defs><linearGradient id="brainG" x1="0" x2="1"><stop stopColor={theme.colors.primary}/><stop offset="1" stopColor={theme.colors.accent}/></linearGradient></defs>
@@ -81,6 +85,7 @@ const Brain: React.FC = () => {
 
 const Opening: React.FC = () => {
   const frame = useCurrentFrame();
+  const fps = useVideoConfig().fps;
   const p = enter(frame, fps, 4, 105);
   return <AbsoluteFill>
     <Mesh />
@@ -98,6 +103,7 @@ const Opening: React.FC = () => {
 
 const Problem: React.FC = () => {
   const frame = useCurrentFrame();
+  const fps = useVideoConfig().fps;
   const objects = [
     { x: 270, y: 260, r: -13, label: "ملفات", type: "file" },
     { x: 560, y: 570, r: 9, label: "مواعيد", type: "clock" },
@@ -137,6 +143,7 @@ const Gear: React.FC<{x:number;y:number;size:number;reverse?:boolean}> = ({x,y,s
 
 const Solution: React.FC = () => {
   const frame=useCurrentFrame();
+  const fps = useVideoConfig().fps;
   const nodes=Array.from({length:9}).map((_,i)=>({x:260+(i%3)*115,y:280+Math.floor(i/3)*115}));
   const cards=[{t:"سرعة أعلى",d:"إنجاز في دقائق",n:"01"},{t:"دقة أكبر",d:"أخطاء أقل",n:"02"},{t:"توفير ذكي",d:"وقت وتكلفة",n:"03"}];
   return <AbsoluteFill>
@@ -165,8 +172,9 @@ const Solution: React.FC = () => {
 
 const Results: React.FC = () => {
   const frame=useCurrentFrame();
+  const fps = useVideoConfig().fps;
   const p=enter(frame, fps,10,75);
-  const count=interpolate(spring({frame:frame-16,fps,config:{damping:22,stiffness:55}}),[0,1],[0,340],{extrapolateLeft:"clamp",extrapolateRight:"clamp"});
+  const count=interpolate(spring({frame:frame-16,fps,config:{damping:22,stiffness:55}}),[0,1],[0,340],{easing:Easing.out(Easing.cubic),extrapolateLeft:"clamp",extrapolateRight:"clamp"});
   const bars=[42,58,49,72,66,91,100];
   const points=bars.map((v,i)=>`${80+i*86},${270-v*1.65}`).join(" ");
   return <AbsoluteFill>
@@ -206,6 +214,7 @@ const CircleMaskPresentation = ({
 
 const Finale: React.FC = () => {
   const frame=useCurrentFrame();
+  const fps = useVideoConfig().fps;
   const p=enter(frame, fps,3,90);
   const reveal=interpolate(enter(frame, fps,0,80),[0,1],[0,155],{extrapolateLeft:"clamp",extrapolateRight:"clamp"});
   return <AbsoluteFill>
