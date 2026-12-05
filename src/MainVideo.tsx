@@ -143,10 +143,13 @@ const NeuralNetwork: React.FC = () => {
   return <svg viewBox="0 0 850 680" width="850" height="680" style={{position:"absolute",top:590,left:115}}>
     {links.map(([a,b],i)=><g key={i}>
       <line x1={nodes[a][0]} y1={nodes[a][1]} x2={nodes[b][0]} y2={nodes[b][1]} stroke={theme.colors.primary} strokeWidth="3" opacity=".42"/>
-      <circle r="6" fill={theme.colors.accent}>
-        <animate attributeName="opacity" values=".2;1;.2" dur={(1.4+(i%4)*.3)+"s"} repeatCount="indefinite"/>
-        <animateMotion dur={(1.7+(i%5)*.25)+"s"} repeatCount="indefinite" path={"M"+nodes[a][0]+" "+nodes[a][1]+" L"+nodes[b][0]+" "+nodes[b][1]}/>
-      </circle>
+      <circle
+        cx={nodes[a][0] + (nodes[b][0] - nodes[a][0]) * (((f + i * 9) % 48) / 48)}
+        cy={nodes[a][1] + (nodes[b][1] - nodes[a][1]) * (((f + i * 9) % 48) / 48)}
+        r="7"
+        fill={theme.colors.accent}
+        opacity={0.35 + Math.sin((f + i * 9) / 4) * 0.3}
+      />
     </g>)}
     {nodes.map(([x,y],i)=><g key={"n"+i}><circle cx={x} cy={y} r="18" fill="#102747" stroke={i%3===0?theme.colors.violet:theme.colors.accent} strokeWidth="4"/><circle cx={x} cy={y} r="5" fill={theme.colors.text}/></g>)}
     <g transform="translate(425 340)">
@@ -261,9 +264,17 @@ const Value: React.FC = () => {
         <span style={{fontSize:76,fontWeight:800,color:theme.colors.accent,fontVariantNumeric:"tabular-nums"}}>{Math.round(count)}%</span>
         <span dir="rtl" style={{fontSize:23,color:theme.colors.text}}>فضولك هو نقطة البداية</span>
       </div>
-      <svg viewBox="0 0 820 125" width="100%" height="125">
-        {bars.map((v,i)=>{const h=v*0.9*interpolate(enter(f,28+i*4),[0,1],[0,1],{easing:Easing.out(Easing.cubic),...clamp});return <rect key={i} x={25+i*112} y={115-h} width="58" height={h} rx="9" fill={i===6?theme.colors.violet:theme.colors.primary} opacity=".88"/>})}
-      </svg>
+      <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:18}}>
+        <svg viewBox="0 0 120 120" width="120" height="120">
+          <circle cx="60" cy="60" r="47" fill="none" stroke="#293b5a" strokeWidth="10"/>
+          <circle cx="60" cy="60" r="47" fill="none" stroke={theme.colors.accent} strokeWidth="10" strokeLinecap="round"
+            strokeDasharray="295.3" strokeDashoffset={295.3 * (1 - count / 100)} transform="rotate(-90 60 60)"/>
+          <text x="60" y="67" textAnchor="middle" fill={theme.colors.text} fontSize="22" fontWeight="700">{Math.round(count)}%</text>
+        </svg>
+        <svg viewBox="0 0 640 125" width="640" height="125">
+          {bars.map((v,i)=>{const h=v*0.9*interpolate(enter(f,28+i*4),[0,1],[0,1],{easing:Easing.out(Easing.cubic),...clamp});return <rect key={i} x={20+i*88} y={115-h} width="48" height={h} rx="9" fill={i===6?theme.colors.violet:theme.colors.primary} opacity=".88"/>})}
+        </svg>
+      </div>
     </div>
     <Finish/>
   </AbsoluteFill>;
