@@ -26,6 +26,12 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      - name: TypeScript verification
+        run: npx tsc --noEmit
+
+      - name: Generate local WAV sound effects
+        run: node scripts/generate-sfx.mjs
+
       - name: Install Remotion headless browser
         run: npx remotion browser ensure
 
@@ -33,11 +39,11 @@ jobs:
         run: |
           COMP_ID="${{ github.event.inputs.composition_id || 'MainVideo' }}"
           mkdir -p out
-          npx remotion render src/index.ts "$COMP_ID" out/video.mp4 --codec=h264 --crf=16
+          npx remotion render src/index.ts "$COMP_ID" out/MainVideo.mp4 --codec=h264 --crf=16
 
       - name: Upload rendered video
         uses: actions/upload-artifact@v4
         with:
-          name: rendered-video
+          name: MainVideo
           path: out/video.mp4
           retention-days: 14
