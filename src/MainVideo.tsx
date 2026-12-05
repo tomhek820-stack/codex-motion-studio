@@ -330,17 +330,17 @@ const ThreeDimensionalStage: React.FC = () => {
   const pulse = 0.72 + Math.sin(frame / 13) * 0.12;
   return (
     <div style={{position:"absolute",inset:0,opacity:0.72,pointerEvents:"none"}}>
-      <ThreeCanvas width={1080} height={1920} camera={{position:[0,0,8],fov:42}}>
+      <ThreeCanvas width={1080} height={1920} shadows camera={{position:[0,0,8],fov:42}}>
         <ambientLight intensity={0.75}/>
-        <pointLight position={[4,5,6]} intensity={45} color="#00E5FF"/>
-        <pointLight position={[-5,-3,2]} intensity={24} color="#258BFF"/>
+        <pointLight position={[4,5,6]} intensity={18} color="#00E5FF" castShadow/>
+        <directionalLight position={[-5,-3,5]} intensity={1.25} color="#258BFF"/>
         <group rotation={[frame*0.002,frame*0.004,frame*0.001]}>
-          <mesh position={[0,0,0]} rotation={[0.28,0.42,0.12]}>
+          <mesh castShadow receiveShadow position={[0,0,0]} rotation={[0.28,0.42,0.12]}>
             <boxGeometry args={[2.35,2.35,0.34]}/>
             <meshStandardMaterial color="#102b4b" metalness={0.86} roughness={0.24}
               emissive="#075b78" emissiveIntensity={pulse}/>
           </mesh>
-          <mesh position={[0,0,0.2]} rotation={[0.28,0.42,0.12]}>
+          <mesh castShadow receiveShadow position={[0,0,0.2]} rotation={[0.28,0.42,0.12]}>
             <boxGeometry args={[1.72,1.72,0.08]}/>
             <meshStandardMaterial color="#07172b" metalness={0.72} roughness={0.3}
               emissive="#123d69" emissiveIntensity={0.55}/>
