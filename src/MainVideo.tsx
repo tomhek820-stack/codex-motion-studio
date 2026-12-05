@@ -154,7 +154,7 @@ export const MainVideo: React.FC = () => {
    <Sequence from={Math.max(0,beatFrame("code")-3)}><Audio src={staticFile("sfx/keyboard.wav")} volume={.22}/></Sequence>
    <Sequence from={Math.max(0,beatFrame("results")-3)}><Audio src={staticFile("sfx/whoosh.wav")} volume={.12}/></Sequence>
    <Sequence from={Math.max(0,beatFrame("finale")-3)}><Audio src={staticFile("sfx/chime.wav")} volume={.16}/></Sequence>
-   {generatedWordTriggers.filter(item=>item.kind==="brand").map(item=><Sequence key={item.key+"-"+item.startFrame} from={Math.max(0,item.startFrame-3)}><Audio src={staticFile(item.key==="chatgpt"?"sfx/impact.wav":item.key==="claude"?"sfx/whoosh.wav":item.key==="gemini"?"sfx/chime.wav":"sfx/click.wav")} volume={.12}/></Sequence>)}
+   {generatedWordTriggers.filter(item=>item.kind==="brand").map(item=><Sequence key={item.key+"-"+item.startFrame} from={Math.max(0,item.startFrame-3)}><Audio src={staticFile("sfx/click.wav")} volume={.12}/></Sequence>)}
    <CaptionTrack/>
  </AbsoluteFill>;
 };
