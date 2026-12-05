@@ -1,0 +1,36 @@
+name: Build Arabic Motion Video
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "src/**"
+      - "scripts/generate-sfx.mjs"
+      - "package.json"
+      - ".github/workflows/video.yml"
+
+jobs:
+  verify-and-render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install dependencies
+        run: npm install
+      - name: TypeScript verification
+        run: npx tsc --noEmit
+      - name: Generate local WAV sound effects
+        run: node scripts/generate-sfx.mjs
+      - name: Render MainVideo
+        run: npx remotion render src/index.ts MainVideo out/MainVideo.mp4 --codec h264 --crf 17
+      - name: Upload rendered video
+        uses: actions/upload-artifact@v4
+        with:
+          name: MainVideo
+          path: out/MainVideo.mp4
+          if-no-files-found: error
+          retention-days: 14
