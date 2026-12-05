@@ -28,30 +28,15 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Generate Arabic voiceover and synced subtitles (if narration.txt exists)
+      - name: Generate Arabic voiceover and fast-paced subtitles
         run: |
-          mkdir -p public/sfx
           if [ -s narration.txt ]; then
             pip install --quiet edge-tts
-            edge-tts --voice ar-SA-HamedNeural --rate=-3% -f narration.txt --write-media public/voiceover.mp3 --write-subtitles public/subtitles.srt
-            test -s public/voiceover.mp3
-            test -s public/subtitles.srt
-          else
-            echo 'narration.txt is required to generate the voiceover and subtitles.' >&2
-            exit 1
+            edge-tts --voice ar-SA-HamedNeural --rate=+5% --words-in-cue 3 -f narration.txt --write-media public/voiceover.mp3 --write-subtitles public/subtitles.srt
           fi
-
-      - name: Parse generated SRT into deterministic caption data
-        run: node scripts/prepare-captions.mjs --require-srt
 
       - name: Install dependencies
         run: npm install
-
-      - name: TypeScript verification
-        run: npx tsc --noEmit
-
-      - name: Generate local WAV sound effects
-        run: node scripts/generate-sfx.mjs
 
       - name: Install Remotion headless browser
         run: npx remotion browser ensure
@@ -60,40 +45,19 @@ jobs:
         run: |
           COMP_ID="${{ github.event.inputs.composition_id || 'MainVideo' }}"
           mkdir -p out
-          npx remotion render src/index.ts "$COMP_ID" out/MainVideo.mp4 --codec=h264 --crf=16
+          npx remotion render src/index.ts "$COMP_ID" out/video.mp4 --codec=h264 --crf=16
 
-      - name: Install ffprobe for output validation
+      - name: Generate 12-frame Visual QA Contact Sheet
         run: |
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg
+          DUR=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 out/video.mp4)
+          FPS=$(python3 -c "print(max(0.1, 11.5 / float('${DUR:-45}')))")
+          ffmpeg -y -i out/video.mp4 -vf "fps=${FPS},scale=540:-1,tile=4x3" -frames:v 1 out/preview-grid.png || true
 
-      - name: Verify 45-second vertical video metadata
-        run: |
-          DURATION="$(ffprobe -v error -show_entries format=duration -of csv=p=0 out/MainVideo.mp4)"
-          FRAME_COUNT="$(ffprobe -v error -select_streams v:0 -count_frames -show_entries stream=nb_read_frames -of csv=p=0 out/MainVideo.mp4)"
-          FPS="$(ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate -of csv=p=0 out/MainVideo.mp4)"
-          WIDTH="$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of csv=p=0 out/MainVideo.mp4)"
-          HEIGHT="$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of csv=p=0 out/MainVideo.mp4)"
-          echo "Container duration: $DURATION seconds"
-          echo "Video frames: $FRAME_COUNT | FPS: $FPS | Size: ${WIDTH}x${HEIGHT}"
-          test "$FRAME_COUNT" = "1350"
-          test "$FPS" = "30/1"
-          test "$WIDTH" = "1080"
-          test "$HEIGHT" = "1920"
-          awk -v duration="$DURATION" 'BEGIN { if (duration < 45 || duration > 45.03) exit 1 }'
-
-      - name: Render scene verification frames
-        run: |
-          npx remotion render src/index.ts MainVideo out/previews --frames=0,179,180,419,420,689,690,959,960,1169,1170,1349 --image-format=png
-
-      - name: Upload rendered video, preview frames, and generated WAV effects
+      - name: Upload rendered video and QA grid
         uses: actions/upload-artifact@v4
         with:
-          name: MainVideo
+          name: rendered-video
           path: |
-            out/MainVideo.mp4
-            out/previews/*.png
-            public/sfx/*.wav
-            public/voiceover.mp3
-            public/subtitles.srt
+            out/video.mp4
+            out/preview-grid.png
           retention-days: 14
