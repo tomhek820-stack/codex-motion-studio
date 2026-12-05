@@ -44,7 +44,7 @@ jobs:
       - name: Verify exact 45-second duration
         run: |
           DURATION="$(ffprobe -v error -show_entries format=duration -of csv=p=0 out/MainVideo.mp4)"
-          echo "Rendered duration: $DURATIONs"
+          echo "Rendered duration: $DURATION"
           awk -v duration="$DURATION" 'BEGIN { if (duration < 44.99 || duration > 45.01) exit 1 }'
 
       - name: Render scene verification frames

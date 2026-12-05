@@ -199,7 +199,18 @@ const CodeEditor: React.FC = () => {
       </div>
       <div style={{height:52,background:"#101d34",display:"flex",alignItems:"center",padding:"0 24px",color:"#8ca3c8",fontSize:18}}>● Connected <span style={{marginLeft:"auto"}}>UTF-8  |  Ln 08, Col 24</span></div>
     </div>
-    <div style={{marginTop:28,display:"flex",justifyContent:"center",gap:18}}>
+    <div style={{marginTop:18,borderRadius:20,overflow:"hidden",background:"#080f1e",border:"1px solid "+theme.colors.border,opacity:enter(f,155,145),transform:"translateY("+lift(enter(f,155,145),32)+"px)",boxShadow:"0 18px 42px rgba(0,0,0,.28)"}}>
+      <div style={{height:42,display:"flex",alignItems:"center",padding:"0 22px",background:"#172742",color:"#9fb3d1",fontSize:17}}>
+        <span style={{color:theme.colors.accent,marginRight:12}}>●</span> TERMINAL — طرفية النظام
+        <span style={{marginLeft:"auto",fontSize:15}}>bash</span>
+      </div>
+      <div style={{padding:"14px 24px 18px",fontFamily:"monospace",fontSize:19,lineHeight:1.65,color:"#d7e5f7",direction:"ltr",textAlign:"left"}}>
+        <div><span style={{color:theme.colors.accent}}>$</span> python run.py</div>
+        <div style={{color:"#9bd7b1"}}>✓ Build completed — 6 scenes rendered</div>
+        <div style={{color:"#9fb3d1"}}>45.00s  |  1080 × 1920  |  30 FPS</div>
+      </div>
+    </div>
+    <div style={{marginTop:22,display:"flex",justifyContent:"center",gap:18}}>
       <div style={{padding:"16px 24px",borderRadius:18,background:theme.colors.surface,border:"1px solid "+theme.colors.border,color:theme.colors.accent,fontSize:22}}>TypeScript</div>
       <div style={{padding:"16px 24px",borderRadius:18,background:theme.colors.surface,border:"1px solid "+theme.colors.border,color:theme.colors.accent,fontSize:22}}>Python</div>
       <div style={{padding:"16px 24px",borderRadius:18,background:theme.colors.surface,border:"1px solid "+theme.colors.border,color:theme.colors.accent,fontSize:22}}>Automation</div>
