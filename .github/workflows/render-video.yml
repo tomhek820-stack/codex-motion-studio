@@ -46,11 +46,20 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ffmpeg
 
-      - name: Verify exact 45-second duration
+      - name: Verify 45-second vertical video metadata
         run: |
           DURATION="$(ffprobe -v error -show_entries format=duration -of csv=p=0 out/MainVideo.mp4)"
-          echo "Rendered duration: $DURATION"
-          awk -v duration="$DURATION" 'BEGIN { if (duration < 44.99 || duration > 45.01) exit 1 }'
+          FRAME_COUNT="$(ffprobe -v error -select_streams v:0 -count_frames -show_entries stream=nb_read_frames -of csv=p=0 out/MainVideo.mp4)"
+          FPS="$(ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate -of csv=p=0 out/MainVideo.mp4)"
+          WIDTH="$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of csv=p=0 out/MainVideo.mp4)"
+          HEIGHT="$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of csv=p=0 out/MainVideo.mp4)"
+          echo "Container duration: $DURATION seconds"
+          echo "Video frames: $FRAME_COUNT | FPS: $FPS | Size: ${WIDTH}x${HEIGHT}"
+          test "$FRAME_COUNT" = "1350"
+          test "$FPS" = "30/1"
+          test "$WIDTH" = "1080"
+          test "$HEIGHT" = "1920"
+          awk -v duration="$DURATION" 'BEGIN { if (duration < 45 || duration > 45.03) exit 1 }'
 
       - name: Render scene verification frames
         run: |
