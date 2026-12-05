@@ -134,7 +134,7 @@ const accentFor=(key:string)=>key==="claude"?"#D97757":key==="gemini"?"#8C7BFF":
 export const MainVideo: React.FC = () => {
  const frame=useCurrentFrame(),{fps}=useVideoConfig();
  const active=generatedWordTriggers.filter(item=>frame>=item.startFrame && frame<item.endFrame+24).sort((a,b)=>b.startFrame-a.startFrame)[0];
- const focus=active? spring({frame-active.startFrame,fps,config:{damping:18,stiffness:90,mass:.8}}):0;
+ const focus=active? spring({frame:frame-active.startFrame,fps,config:{damping:18,stiffness:90,mass:.8}}):0;
  const punch=active?1+0.12*focus:1;
  const cameraScale=1.015+frame/1350*.055+Math.sin(frame/95)*.006+(punch-1);
  const cameraX=Math.sin(frame/120)*13,cameraY=Math.cos(frame/145)*11;
