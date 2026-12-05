@@ -4,7 +4,6 @@ import "@fontsource/cairo/800.css";
 import React from "react";
 import {
   AbsoluteFill,
-  Audio,
   Sequence,
   interpolate,
   spring,
@@ -12,7 +11,8 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
-import { TransitionSeries, linearTiming } from "@remotion/transitions";
+import { TransitionSeries, linearTiming, type TransitionPresentationComponentProps } from "@remotion/transitions";
+import { Audio } from "@remotion/media";
 import { wipe } from "@remotion/transitions/wipe";
 import { flip } from "@remotion/transitions/flip";
 import { slide } from "@remotion/transitions/slide";
@@ -49,6 +49,7 @@ const Texture: React.FC = () => {
   return <AbsoluteFill style={{ pointerEvents: "none", zIndex: 20, background:
     "radial-gradient(ellipse at center, transparent 48%, rgba(0,0,0,.42) 100%)",
     opacity: 0.9 }}>
+    <AbsoluteFill style={{ backgroundColor: theme.colors.primary, mixBlendMode: "soft-light", opacity: 0.07 }} />
     <div style={{ position: "absolute", inset: 0, opacity: 0.07, backgroundImage:
       'url("data:image/svg+xml,%3Csvg viewBox=%270 0 180 180%27 xmlns=%27http://www.w3.org/2000/svg%27%3E%3Cfilter id=%27n%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%270.85%27 numOctaves=%272%27/%3E%3C/filter%3E%3Crect width=%27100%25%27 height=%27100%25%27 filter=%27url(%23n)%27 opacity=%270.65%27/%3E%3C/svg%3E")',
       backgroundPosition: `${frame * 3}px ${frame * 5}px` }} />
@@ -190,6 +191,19 @@ const Results: React.FC = () => {
   </AbsoluteFill>;
 };
 
+const CircleMaskPresentation = ({
+  children,
+  presentationDirection,
+  presentationProgress,
+}: TransitionPresentationComponentProps<Record<string, never>>) => {
+  if (presentationDirection === "exiting") return <>{children}</>;
+  return (
+    <div style={{ position: "absolute", inset: 0, overflow: "hidden", clipPath: `circle(${presentationProgress * 155}% at 50% 50%)` }}>
+      {children}
+    </div>
+  );
+};
+
 const Finale: React.FC = () => {
   const frame=useCurrentFrame();
   const p=enter(frame, fps,3,90);
@@ -224,7 +238,7 @@ export const MainVideo: React.FC = () => {
       <TransitionSeries.Sequence durationInFrames={SCENE}><Solution/></TransitionSeries.Sequence>
       <TransitionSeries.Transition presentation={slide({direction:"from-right"})} timing={linearTiming({durationInFrames:TRANSITION})}/>
       <TransitionSeries.Sequence durationInFrames={SCENE}><Results/></TransitionSeries.Sequence>
-      <TransitionSeries.Transition presentation={wipe({direction:"from-right"})} timing={linearTiming({durationInFrames:TRANSITION})}/>
+      <TransitionSeries.Transition presentation={{component:CircleMaskPresentation,props:{}}} timing={linearTiming({durationInFrames:TRANSITION})}/>
       <TransitionSeries.Sequence durationInFrames={LAST_SCENE}><Finale/></TransitionSeries.Sequence>
     </TransitionSeries>
     <Sequence from={0}><Audio src={staticFile("sfx/impact.wav")} volume={0.72}/></Sequence>
