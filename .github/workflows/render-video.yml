@@ -39,7 +39,7 @@ jobs:
             pip install --quiet edge-tts
             mkdir -p public
             BEST_DIFF=999
-            for RATE in "+5%" "0%" "-5%" "-10%" "-15%" "-20%"; do
+            for RATE in "+5%" "+0%" "-5%" "-10%" "-15%" "-20%"; do
               edge-tts --voice ar-SA-HamedNeural --rate="$RATE" -f narration.txt --write-media /tmp/voiceover-candidate.mp3 --write-subtitles /tmp/subtitles-candidate.srt
               DURATION=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 /tmp/voiceover-candidate.mp3)
               DIFF=$(python3 -c "print(abs(float('$DURATION') - 43.0))")
