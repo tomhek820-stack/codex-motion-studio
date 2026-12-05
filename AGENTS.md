@@ -1,26 +1,21 @@
-# Video Production & Art Direction Rules for Codex
+# Studio-Grade Motion Graphics Production Rules for Codex
 
 ## 1. Skill & Reference Compliance
 - Always read `.agents/skills/remotion-motion-graphics/SKILL.md`, `.agents/skills/remotion-motion-graphics/references/design-rules.md`, and `.agents/skills/remotion-motion-graphics/references/motion-patterns.md` before writing code.
-- If the video contains Arabic text, read `.agents/skills/remotion-best-practices/remotion-markup/arabic-text.md` and enforce proper RTL layout (`dir="rtl"`) and Arabic Google Fonts (`Cairo`, `Tajawal`, or `IBM Plex Sans Arabic`).
-- Work completely offline without any external paid API keys.
+- For Arabic text, read `.agents/skills/remotion-best-practices/remotion-markup/arabic-text.md` and enforce RTL layout (`dir="rtl"`) with `Cairo` or `IBM Plex Sans Arabic` via `@remotion/google-fonts`.
+- Work completely offline without external paid API keys.
 
-## 2. Continuous Cinematic Realism (No Disconnected Clips)
-- Build one cohesive, continuous 3D/parallax world instead of isolated slides or abrupt cuts.
-- Maintain a persistent camera rig across the entire video (subtle continuous zoom, drift, parallax depth layers, depth-of-field blur on background elements, volumetric lighting, light leaks, and subtle film grain + vignette).
-- Use seamless shared-element handoffs and smooth morphing/cross-dissolve transitions so scenes flow organically into one another.
-- Never use platform emojis as icons; draw crisp bespoke SVG icons, UI mockups, and multi-layered vector illustrations.
+## 2. Beat-Synced Storytelling & Progressive Visuals (Core Craft)
+- **Sync Visuals to Narration Beats:** Structure scenes around the exact spoken sentences in `narration.txt` (and parse `public/subtitles.srt` timestamps at runtime). Every visual metaphor must appear and animate at the exact moment the narrator speaks that concept.
+- **Draw Shapes Progressively (Not Static Stickers):** Never just fade in a pre-built icon and float it. Animate SVG `strokeDasharray`/`strokeDashoffset` to draw lines, circuits, arrows, and charts in real time, then animate internal secondary motion (data pulses traveling along paths, typing code lines, rotating interlocking gears, rising bars).
+- **One Clear Focal Stage:** Keep one prominent, center-stage explanatory visual per spoken beat in the middle 60% of the canvas; smoothly morph or exit the previous visual as the next beat arrives. Never clutter the screen or use platform emojis.
 
-## 3. Voiceover & Synced Arabic Subtitles
-- Write the clean spoken Arabic script (plain text with natural punctuation, no Markdown or emojis) into `narration.txt` at the repo root. GitHub Actions automatically converts `narration.txt` into `public/voiceover.mp3` and `public/subtitles.srt` using `edge-tts` (`ar-SA-HamedNeural`).
-- Note that `public/voiceover.mp3` and `public/subtitles.srt` are generated at CI build time, so load them defensively in Remotion via `staticFile("voiceover.mp3")` and `staticFile("subtitles.srt")` (parsing SRT timestamps with `delayRender`/`continueRender`, and falling back gracefully if absent during `tsc`).
-- Render dynamic, high-contrast RTL Arabic captions at the lower third synced to `subtitles.srt`, and duck background SFX volume under the voiceover.
+## 3. Continuous Cinematic World & Audio
+- Maintain one continuous 3D/parallax camera rig (smooth zoom/pan/micro-drift, depth-of-field background blur, volumetric glow, subtle film grain + vignette) so the entire video flows as one continuous film rather than disconnected clips.
+- Write clean spoken Arabic in `narration.txt` (GitHub Actions generates `public/voiceover.mp3` and `public/subtitles.srt` via `edge-tts` `ar-SA-HamedNeural`). Load both defensively via `staticFile()` with `delayRender`/`continueRender` fallback.
+- Synthesize subtle WAV SFX (`public/sfx/`) via Node.js synced to beat transitions and path completions, ducked -14dB under the voiceover.
+- Render dynamic RTL Arabic captions in the lower third synced to `subtitles.srt`.
 
 ## 4. Technical Contract
 - Register the main composition in `src/Root.tsx` with ID `MainVideo`.
-- Run `npx tsc --noEmit` to verify zero TypeScript errors before committing.
-
-## 5. Visual-First Explanatory Graphics (Mandatory)
-- NEVER rely on text or subtitles alone. Every scene and every spoken concept MUST feature prominent, center-stage custom SVG icons, animated diagrams, UI mockups, or vector illustrations that visually explain the idea even with sound muted.
-- **Immediate Visual Hook (Frames 0-45):** Start immediately at frame 0 with an animated hero illustration and recognizable SVG icons (before or as the voiceover begins)—never an empty background or plain title card.
-- **One Visual Metaphor Per Beat:** For every 3-5 seconds of narration, animate a distinct, large, high-contrast SVG visual (e.g., animated code window, neural network with moving pulses, smartphone-to-cloud data flow, rising chart bars, interlocking gears, or interactive subscribe bell) scaled clearly in the upper/middle 60% of the canvas, keeping the bottom area clean for Arabic subtitles.
+- Verify `npx tsc --noEmit` passes with zero errors before committing.
