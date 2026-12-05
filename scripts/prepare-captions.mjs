@@ -39,17 +39,23 @@ try {
   console.warn("SRT is not available locally; using safe fallback captions.");
 }
 
-const words = captions.flatMap((cue) => {
+const wordTokens = captions.flatMap((cue) => {
   const tokens = cue.text.split(/\s+/).filter(Boolean);
-  const groups = [];
-  for (let i = 0; i < tokens.length; i += 3) {
-    const text = tokens.slice(i, i + 3).join(" ");
-    const start = cue.start + (cue.end - cue.start) * (i / tokens.length);
-    const end = cue.start + (cue.end - cue.start) * (Math.min(i + 3, tokens.length) / tokens.length);
-    if (text) groups.push({ start, end, text });
-  }
-  return groups;
+  return tokens.map((text, index) => ({
+    text,
+    start: cue.start + (cue.end - cue.start) * (index / tokens.length),
+    end: cue.start + (cue.end - cue.start) * ((index + 1) / tokens.length),
+  }));
 });
+const words = [];
+for (let i = 0; i < wordTokens.length; i += 3) {
+  const group = wordTokens.slice(i, i + 3);
+  if (group.length) words.push({
+    start: group[0].start,
+    end: group[group.length - 1].end,
+    text: group.map((token) => token.text).join(" "),
+  });
+}
 captions.splice(0, captions.length, ...words);
 const findBeat = (terms, fallback) => {
   const cue = captions.find((item) => terms.some((term) => item.text.includes(term)));
