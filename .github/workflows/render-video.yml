@@ -41,6 +41,11 @@ jobs:
           mkdir -p out
           npx remotion render src/index.ts "$COMP_ID" out/MainVideo.mp4 --codec=h264 --crf=16
 
+      - name: Install ffprobe for output validation
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
       - name: Verify exact 45-second duration
         run: |
           DURATION="$(ffprobe -v error -show_entries format=duration -of csv=p=0 out/MainVideo.mp4)"
