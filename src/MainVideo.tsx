@@ -35,7 +35,7 @@ const fallbackCaptions: Caption[] = [
 const CaptionTrack: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const captions: Caption[] = generatedCaptions;
+  const captions: readonly Caption[] = generatedCaptions;
   const active = captions.find((item) => frame / fps >= item.start && frame / fps <= item.end);
   if (!active) return null;
   const start = active.start * fps;
