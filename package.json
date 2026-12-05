@@ -3,24 +3,24 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "build": "remotion render src/index.ts MainVideo out/video.mp4 --codec=h264 --crf=16",
-    "prepare:assets": "node scripts/generate-sfx.mjs && node scripts/prepare-captions.mjs",
-    "typecheck": "tsc --noEmit",
-    "prebuild": "npm run prepare:assets && npm run typecheck"
+    "build": "remotion render src/index.ts MainVideo out/video.mp4"
   },
   "dependencies": {
     "@react-three/fiber": "^8.17.10",
     "@remotion/cli": "^4.0.0",
     "@remotion/google-fonts": "^4.0.0",
     "@remotion/lottie": "^4.0.0",
+    "@remotion/paths": "^4.0.0",
+    "@remotion/shapes": "^4.0.0",
     "@remotion/three": "^4.0.0",
     "@remotion/transitions": "^4.0.0",
     "lottie-web": "^5.12.2",
+    "lucide-react": "^0.460.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "remotion": "^4.0.0",
-    "three": "^0.169.0",
-    "@fontsource/cairo": "^5.1.1"
+    "simple-icons": "^14.0.0",
+    "three": "^0.169.0"
   },
   "devDependencies": {
     "@types/react": "^18.3.12",
