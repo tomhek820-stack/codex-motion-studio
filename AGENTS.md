@@ -19,3 +19,8 @@
 ## 4. Technical Contract
 - Register the main composition in `src/Root.tsx` with ID `MainVideo`.
 - Verify `npx tsc --noEmit` passes with zero errors before committing.
+
+## 5. Word-Triggered Brand Icons & Multi-Animation Variety
+- Whenever `narration.txt` mentions specific tools, brands, or concepts (e.g., ChatGPT, Claude, Gemini, Python, TypeScript, GitHub, AI, mobile, cloud), render a crisp custom vector SVG icon/badge for each item.
+- **Exact Speech Sync:** Write a helper that searches `public/subtitles.srt` cues for each keyword (with clean fallback frame estimates) so every icon/illustration triggers at the exact millisecond its name is spoken.
+- **Distinct Entrance Choreography:** Never reuse the exact same animation for consecutive icons. Vary entrances deliberately (e.g., spiral-rotate + scale for ChatGPT, elastic side-slide + tilt for Claude, star-burst pop for Gemini, card-flip for code tools, path-draw for diagrams) and arrange them cleanly without overlap.
