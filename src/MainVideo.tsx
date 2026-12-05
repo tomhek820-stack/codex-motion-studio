@@ -10,6 +10,7 @@ import {
   spring,
   staticFile,
   useCurrentFrame,
+  useVideoConfig,
 } from "remotion";
 import { TransitionSeries, linearTiming } from "@remotion/transitions";
 import { wipe } from "@remotion/transitions/wipe";
@@ -18,7 +19,6 @@ import { slide } from "@remotion/transitions/slide";
 import { theme } from "./theme";
 
 
-const fps = 30;
 const TRANSITION = 12;
 const SCENE = 162;
 const LAST_SCENE = 150;
@@ -29,6 +29,7 @@ const rise = (p: number, distance = 48) => interpolate(p, [0, 1], [distance, 0],
 
 const Mesh: React.FC<{ variant?: number }> = ({ variant = 0 }) => {
   const frame = useCurrentFrame();
+  const fps = useVideoConfig().fps;
   const drift = Math.sin(frame / 38 + variant) * 42;
   return (
     <AbsoluteFill style={{ background: theme.colors.background, overflow: "hidden" }}>
@@ -56,7 +57,7 @@ const Texture: React.FC = () => {
 
 const Copy: React.FC<{ eyebrow: string; title: string; detail: string; delay?: number }> = ({ eyebrow, title, detail, delay = 8 }) => {
   const frame = useCurrentFrame();
-  const p = enter(frame, delay);
+  const p = enter(frame, fps, delay);
   return <div dir="rtl" lang="ar" style={{ position: "absolute", right: 190, top: 300, width: 820, textAlign: "right", opacity: p, transform: `translateY(${rise(p)}px) scale(${0.96 + p * 0.04})` }}>
     <div style={{ color: theme.colors.accent, fontSize: 24, fontWeight: 700, letterSpacing: 2, marginBottom: 22 }}>{eyebrow}</div>
     <div style={{ color: theme.colors.text, fontSize: 76, lineHeight: 1.2, fontWeight: 800, textShadow: "0 12px 42px rgba(0,0,0,.32)" }}>{title}</div>
@@ -79,7 +80,7 @@ const Brain: React.FC = () => {
 
 const Opening: React.FC = () => {
   const frame = useCurrentFrame();
-  const p = enter(frame, 4, 105);
+  const p = enter(frame, fps, 4, 105);
   return <AbsoluteFill>
     <Mesh />
     <div style={{ position: "absolute", inset: 0, opacity: .4, background: "linear-gradient(90deg, transparent, rgba(255,255,255,.035), transparent)" }} />
@@ -106,7 +107,7 @@ const Problem: React.FC = () => {
     <Mesh variant={1} />
     <Copy eyebrow="المشكلة • وقتك يتسرّب" title="المهام لا تنتهي…" detail="إدخال البيانات، متابعة الرسائل، التقارير، والمواعيد؛ تفاصيل صغيرة تستهلك ساعات ثمينة من يومك." />
     {objects.map((o,i)=>{
-      const p=enter(frame, 4+i*5, 90);
+      const p=enter(frame, fps, 4+i*5, 90);
       const bob=Math.sin(frame/8+i)*13;
       return <div key={o.label} style={{ position:"absolute", left:o.x, top:o.y+bob, width:190, height:170, borderRadius:28, border:"1px solid rgba(255,255,255,.16)", background:"linear-gradient(145deg, rgba(34,50,78,.9), rgba(12,21,39,.85))", display:"flex", alignItems:"center", justifyContent:"center", flexDirection:"column", gap:14, opacity:p, transform:`translateY(${rise(p,60)}px) rotate(${o.r+Math.sin(frame/5+i)*2}deg)`, boxShadow:"0 22px 50px rgba(0,0,0,.24)" }}>
         <svg width="66" height="66" viewBox="0 0 64 64" fill="none" stroke={theme.colors.accent} strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round">
@@ -124,6 +125,7 @@ const Problem: React.FC = () => {
 
 const Gear: React.FC<{x:number;y:number;size:number;reverse?:boolean}> = ({x,y,size,reverse=false}) => {
   const frame=useCurrentFrame();
+  const fps=useVideoConfig().fps;
   return <g transform={`translate(${x} ${y}) rotate(${(reverse?-1:1)*frame*1.5})`}>
     <circle r={size*.34} fill="none" stroke={theme.colors.primary} strokeWidth={size*.13} strokeDasharray="14 7" />
     <circle r={size*.17} fill="none" stroke={theme.colors.accent} strokeWidth={size*.055}/>
@@ -149,7 +151,7 @@ const Solution: React.FC = () => {
       <Gear x={430} y={390} size={220}/><Gear x={570} y={280} size={155} reverse/>
     </svg>
     <div style={{position:"absolute",right:190,bottom:130,display:"flex",gap:22}}>
-      {cards.map((c,i)=>{const p=enter(frame,22+i*5);return <div key={c.n} style={{width:245,padding:"24px 25px",borderRadius:24,background:"rgba(20,34,57,.92)",border:"1px solid rgba(255,255,255,.12)",opacity:p,transform:`translateY(${rise(p,44)}px) scale(${.94+p*.06})`,boxShadow:"0 18px 44px rgba(0,0,0,.22)"}}>
+      {cards.map((c,i)=>{const p=enter(frame, fps,22+i*5);return <div key={c.n} style={{width:245,padding:"24px 25px",borderRadius:24,background:"rgba(20,34,57,.92)",border:"1px solid rgba(255,255,255,.12)",opacity:p,transform:`translateY(${rise(p,44)}px) scale(${.94+p*.06})`,boxShadow:"0 18px 44px rgba(0,0,0,.22)"}}>
         <div style={{color:theme.colors.primary,fontSize:18,fontWeight:800}}>{c.n}</div><div dir="rtl" style={{color:theme.colors.text,fontSize:27,fontWeight:800,marginTop:8}}>{c.t}</div><div dir="rtl" style={{color:theme.colors.muted,fontSize:19,marginTop:8}}>{c.d}</div>
       </div>})}
     </div>
@@ -162,7 +164,7 @@ const Solution: React.FC = () => {
 
 const Results: React.FC = () => {
   const frame=useCurrentFrame();
-  const p=enter(frame,10,75);
+  const p=enter(frame, fps,10,75);
   const count=interpolate(spring({frame:frame-16,fps,config:{damping:22,stiffness:55}}),[0,1],[0,340],{extrapolateLeft:"clamp",extrapolateRight:"clamp"});
   const bars=[42,58,49,72,66,91,100];
   const points=bars.map((v,i)=>`${80+i*86},${270-v*1.65}`).join(" ");
@@ -178,8 +180,8 @@ const Results: React.FC = () => {
       <div style={{display:"flex",alignItems:"baseline",gap:15,marginTop:34}}><div style={{color:theme.colors.primary,fontSize:86,fontWeight:800,fontVariantNumeric:"tabular-nums"}}>+{Math.round(count)}%</div><div dir="rtl" style={{color:theme.colors.text,fontSize:24}}>كفاءة تشغيلية</div></div>
       <svg viewBox="0 0 700 330" width="100%" height="330" style={{marginTop:12}}>
         {[0,1,2,3].map(i=><line key={i} x1="40" y1={55+i*65} x2="680" y2={55+i*65} stroke="rgba(255,255,255,.1)" strokeDasharray="5 8"/>)}
-        {bars.map((v,i)=>{const h=v*1.65*interpolate(enter(frame,24+i*3,100),[0,1],[0,1],{extrapolateLeft:"clamp",extrapolateRight:"clamp"});return <rect key={i} x={55+i*86} y={270-h} width="44" height={h} rx="8" fill={theme.colors.primary} opacity=".85"/>})}
-        <polyline points={points} fill="none" stroke={theme.colors.accent} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="900" strokeDashoffset={interpolate(enter(frame,36,75),[0,1],[900,0],{extrapolateLeft:"clamp",extrapolateRight:"clamp"})}/>
+        {bars.map((v,i)=>{const h=v*1.65*interpolate(enter(frame, fps,24+i*3,100),[0,1],[0,1],{extrapolateLeft:"clamp",extrapolateRight:"clamp"});return <rect key={i} x={55+i*86} y={270-h} width="44" height={h} rx="8" fill={theme.colors.primary} opacity=".85"/>})}
+        <polyline points={points} fill="none" stroke={theme.colors.accent} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="900" strokeDashoffset={interpolate(enter(frame, fps,36,75),[0,1],[900,0],{extrapolateLeft:"clamp",extrapolateRight:"clamp"})}/>
         <circle cx="596" cy="105" r="8" fill={theme.colors.accent}/>
       </svg>
       <div dir="rtl" style={{display:"flex",justifyContent:"space-between",color:theme.colors.muted,fontSize:18}}><span>قبل الأتمتة</span><span>بعد الأتمتة</span><span>نمو مستمر</span></div>
@@ -190,8 +192,8 @@ const Results: React.FC = () => {
 
 const Finale: React.FC = () => {
   const frame=useCurrentFrame();
-  const p=enter(frame,3,90);
-  const reveal=interpolate(enter(frame,0,80),[0,1],[0,155],{extrapolateLeft:"clamp",extrapolateRight:"clamp"});
+  const p=enter(frame, fps,3,90);
+  const reveal=interpolate(enter(frame, fps,0,80),[0,1],[0,155],{extrapolateLeft:"clamp",extrapolateRight:"clamp"});
   return <AbsoluteFill>
     <Mesh variant={4}/>
     <div style={{position:"absolute",left:0,right:0,top:0,bottom:0,clipPath:`circle(${reveal}% at 50% 48%)`,background:"radial-gradient(circle at 50% 45%, rgba(33,75,130,.6), rgba(5,10,20,.88) 60%)"}}/>
