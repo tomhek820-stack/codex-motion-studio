@@ -3,6 +3,8 @@ import "@fontsource/cairo/600.css";
 import "@fontsource/cairo/700.css";
 import "@fontsource/cairo/800.css";
 import React from "react";
+import { ThreeCanvas } from "@remotion/three";
+import { voiceoverAsset } from "./generated-audio";
 import {
   AbsoluteFill, Audio, Easing, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig,
 } from "remotion";
@@ -41,22 +43,31 @@ const CaptionTrack: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const captions: readonly Caption[] = generatedCaptions;
-  const active = captions.find((item) => frame / fps >= item.start && frame / fps <= item.end);
+  const active = captions.find((item) => frame / fps >= item.start && frame / fps < item.end);
   if (!active) return null;
   const start = active.start * fps;
   const end = active.end * fps;
-  const opacity = interpolate(frame, [start, start + 7, Math.max(start + 8, end - 7), end], [0, 1, 1, 0], clamp);
-  const lift = interpolate(frame, [start, start + 9], [18, 0], { easing: Easing.out(Easing.cubic), ...clamp });
+  const opacity = interpolate(frame, [start, start + 5, Math.max(start + 6, end - 4), end], [0, 1, 1, 0], clamp);
+  const lift = interpolate(frame, [start, start + 8], [24, 0], { easing: Easing.out(Easing.cubic), ...clamp });
+  const words = active.text.split(/\\s+/).filter(Boolean).slice(0, 3);
   return (
     <div dir="rtl" lang="ar" style={{
-      position:"absolute", zIndex:80, left:58, right:58, bottom:178, minHeight:82,
-      display:"flex", alignItems:"center", justifyContent:"center", textAlign:"center",
-      padding:"18px 30px", borderRadius:24,
-      background:"rgba(3,10,23,0.78)", border:"1px solid rgba(0,229,255,0.28)",
-      boxShadow:"0 14px 45px rgba(0,0,0,0.32)", backdropFilter:"blur(14px)",
-      color:"#FFFFFF", fontFamily:theme.fonts.arabic, fontSize:34, fontWeight:700,
-      lineHeight:1.55, opacity, transform:"translateY("+lift+"px)"
-    }}>{active.text}</div>
+      position:"absolute", zIndex:80, left:48, right:48, bottom:178, minHeight:92,
+      display:"flex", flexWrap:"wrap", alignItems:"center", justifyContent:"center",
+      columnGap:14, rowGap:2, textAlign:"center", padding:"17px 26px", borderRadius:24,
+      background:"rgba(3,10,23,0.84)", border:"1px solid rgba(0,229,255,0.32)",
+      boxShadow:"0 14px 45px rgba(0,0,0,0.34)", backdropFilter:"blur(14px)",
+      color:"#FFFFFF", fontFamily:theme.fonts.arabic, fontSize:40, fontWeight:800,
+      lineHeight:1.45, opacity, transform:"translateY("+lift+"px)"
+    }}>
+      {words.map((word, index) => {
+        const scale = spring({ frame: frame - start - index * 2, fps, config: { damping: 13, stiffness: 170, mass: 0.62 } });
+        return <span key={index} style={{display:"inline-block", opacity:scale,
+          transform:"translateY("+interpolate(scale,[0,1],[22,0])+"px) scale("+interpolate(scale,[0,1],[0.82,1])+")"}}>
+          {word}
+        </span>;
+      })}
+    </div>
   );
 };
 
@@ -314,6 +325,37 @@ const Finale: React.FC = () => {
   </div>;
 };
 
+const ThreeDimensionalStage: React.FC = () => {
+  const frame = useCurrentFrame();
+  const pulse = 0.72 + Math.sin(frame / 13) * 0.12;
+  return (
+    <div style={{position:"absolute",inset:0,opacity:0.72,pointerEvents:"none"}}>
+      <ThreeCanvas width={1080} height={1920} camera={{position:[0,0,8],fov:42}}>
+        <ambientLight intensity={0.75}/>
+        <pointLight position={[4,5,6]} intensity={45} color="#00E5FF"/>
+        <pointLight position={[-5,-3,2]} intensity={24} color="#258BFF"/>
+        <group rotation={[frame*0.002,frame*0.004,frame*0.001]}>
+          <mesh position={[0,0,0]} rotation={[0.28,0.42,0.12]}>
+            <boxGeometry args={[2.35,2.35,0.34]}/>
+            <meshStandardMaterial color="#102b4b" metalness={0.86} roughness={0.24}
+              emissive="#075b78" emissiveIntensity={pulse}/>
+          </mesh>
+          <mesh position={[0,0,0.2]} rotation={[0.28,0.42,0.12]}>
+            <boxGeometry args={[1.72,1.72,0.08]}/>
+            <meshStandardMaterial color="#07172b" metalness={0.72} roughness={0.3}
+              emissive="#123d69" emissiveIntensity={0.55}/>
+          </mesh>
+          {Array.from({length:8}).map((_,i)=><mesh key={i}
+            position={[Math.cos(i*Math.PI/4)*2.1,Math.sin(i*Math.PI/4)*2.1,Math.sin(frame/24+i)*0.28]}>
+            <sphereGeometry args={[0.075,12,12]}/>
+            <meshStandardMaterial color="#00E5FF" emissive="#00E5FF" emissiveIntensity={1.8}/>
+          </mesh>)}
+        </group>
+      </ThreeCanvas>
+    </div>
+  );
+};
+
 const CinematicGrade: React.FC = () => {
   const f=useCurrentFrame();
   const grain="url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E\")";
@@ -333,6 +375,7 @@ export const MainVideo: React.FC = () => {
   return (
     <AbsoluteFill style={{background:theme.colors.background,fontFamily:theme.fonts.arabic,overflow:"hidden"}}>
       <Backdrop/>
+      <ThreeDimensionalStage/>
       <AbsoluteFill style={{filter:"blur(18px)",opacity:.42,transform:"scale(1.12)"}}>
         <FloatingOrb x={-40} y={490} size={260} delay={10}/>
         <FloatingOrb x={850} y={1050} size={210} delay={25}/>
@@ -349,7 +392,8 @@ export const MainVideo: React.FC = () => {
         <Finale/>
       </AbsoluteFill>
       <CinematicGrade/>
-      <Sequence from={0}><Audio src={staticFile("voiceover.mp3")} volume={1}/></Sequence>
+      <Sequence from={0}><Audio src={staticFile(voiceoverAsset)} volume={1}/></Sequence>
+      <Sequence from={0}><Audio src={staticFile("sfx/ambient-bed.wav")} volume={0.158}/></Sequence>
       <Sequence from={Math.max(0,beatFrame("brand")-3)}><Audio src={staticFile("sfx/impact.wav")} volume={0.24}/></Sequence>
       <Sequence from={Math.max(0,beatFrame("ai")-3)}><Audio src={staticFile("sfx/whoosh.wav")} volume={0.13}/></Sequence>
       <Sequence from={Math.max(0,beatFrame("code")-3)}><Audio src={staticFile("sfx/keyboard.wav")} volume={0.22}/></Sequence>
