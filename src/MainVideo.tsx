@@ -330,7 +330,7 @@ const ThreeDimensionalStage: React.FC = () => {
   const pulse = 0.72 + Math.sin(frame / 13) * 0.12;
   return (
     <div style={{position:"absolute",inset:0,opacity:0.72,pointerEvents:"none"}}>
-      <ThreeCanvas width={1080} height={1920} shadows camera={{position:[0,0,8],fov:42}}>
+      <ThreeCanvas width={1080} height={1920} dpr={0.65} shadows camera={{position:[0,0,8],fov:42}}>
         <ambientLight intensity={0.75}/>
         <pointLight position={[4,5,6]} intensity={18} color="#00E5FF" castShadow/>
         <directionalLight position={[-5,-3,5]} intensity={1.25} color="#258BFF"/>
