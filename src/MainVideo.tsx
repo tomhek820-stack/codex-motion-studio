@@ -7,10 +7,15 @@ import {
   AbsoluteFill, Audio, Easing, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig,
 } from "remotion";
 import { theme } from "./theme";
-import { generatedCaptions } from "./generated-captions";
+import { generatedCaptions, generatedBeats } from "./generated-captions";
 
 type Caption = { start: number; end: number; text: string };
 const FPS = 30;
+const beatFrame = (key: keyof typeof generatedBeats) => generatedBeats[key] * FPS;
+const beatWindow = (key: keyof typeof generatedBeats, next: keyof typeof generatedBeats, frame: number) => {
+  const start = beatFrame(key), end = beatFrame(next);
+  return show(frame, start, start + 16, Math.max(start + 17, end - 12), end);
+};
 const clamp = { extrapolateLeft: "clamp" as const, extrapolateRight: "clamp" as const };
 const smooth = (f: number, a: number, b: number) =>
   interpolate(f, [a, b], [0, 1], { easing: Easing.inOut(Easing.cubic), ...clamp });
@@ -90,14 +95,16 @@ const FloatingOrb: React.FC<{x:number;y:number;size:number;delay:number}> = ({x,
 
 const BrandChip: React.FC = () => {
   const f=useCurrentFrame(); const {fps}=useVideoConfig();
-  const p=1;
+  const start=beatFrame("brand");
+  const p=show(f,start,start+18,beatFrame("ai")-12,beatFrame("ai"));
+  const draw=interpolate(f,[start,start+24],[1,0],clamp);
   const pulse=1+Math.sin(f/11)*.018;
   return <div style={{position:"absolute",top:290,left:90,right:90,display:"flex",alignItems:"center",justifyContent:"center",gap:30,
-    opacity:1,transform:"translateY("+Math.sin(f/18)*3+"px) scale("+pulse+")"}}>
+    opacity:p,transform:"translateY("+(24*(1-p)+Math.sin(f/18)*3)+"px) scale("+(0.92+p*.08)*pulse+")"}}>
     <div style={{width:150,height:150,borderRadius:38,background:"linear-gradient(145deg,#122c50,#08172b)",
       border:"2px solid rgba(0,229,255,.72)",boxShadow:"0 0 55px rgba(0,229,255,.18)",display:"flex",alignItems:"center",justifyContent:"center"}}>
       <svg viewBox="0 0 120 120" width="112" height="112">
-        <path d="M39 35 18 60l21 25M81 35l21 25-21 25M68 24 51 96" fill="none" stroke={theme.colors.accent} strokeWidth="8" strokeLinecap="round" strokeLinejoin="round"/>
+        <path d="M39 35 18 60l21 25M81 35l21 25-21 25M68 24 51 96" fill="none" stroke={theme.colors.accent} strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="360" strokeDashoffset={360*draw}/>
         <rect x="45" y="7" width="30" height="12" rx="5" fill={theme.colors.primary}/>
         <path d="M50 7V1M60 7V0M70 7V1" stroke={theme.colors.accent} strokeWidth="3"/>
       </svg>
@@ -111,6 +118,8 @@ const BrandChip: React.FC = () => {
 
 const IntroOrbit: React.FC = () => {
   const f=useCurrentFrame();
+  const start=beatFrame("brand");
+  const reveal=smooth(f,start,start+42);
   const spin=f*1.35;
   const pulse=.72+Math.sin(f/5)*.16;
   return <div style={{position:"absolute",left:85,right:85,top:455,height:720,pointerEvents:"none"}}>
@@ -119,9 +128,9 @@ const IntroOrbit: React.FC = () => {
         <radialGradient id="introChipGlow"><stop stopColor="#00E5FF" stopOpacity=".34"/><stop offset="1" stopColor="#258BFF" stopOpacity="0"/></radialGradient>
         <linearGradient id="introChipMetal"><stop stopColor="#1c5b83"/><stop offset=".5" stopColor="#0d2948"/><stop offset="1" stopColor="#174d75"/></linearGradient>
       </defs>
-      <circle cx="455" cy="350" r="300" fill="url(#introChipGlow)" opacity={pulse}/>
+      <circle cx="455" cy="350" r="300" fill="url(#introChipGlow)" opacity={pulse*reveal}/>
       <g transform={"translate(455 350) rotate("+spin+")"}>
-        <circle r="270" fill="none" stroke="#258BFF" strokeWidth="3" strokeDasharray="7 18" opacity=".7"/>
+        <circle r="270" fill="none" stroke="#258BFF" strokeWidth="3" strokeDasharray="7 18" strokeDashoffset={420*(1-reveal)} opacity={.7*reveal}/>
         <circle r="230" fill="none" stroke="#00E5FF" strokeWidth="2" strokeDasharray="44 16 8 16" opacity=".75"/>
         {Array.from({length:12}).map((_,i)=><g key={i} transform={"rotate("+(i*30)+" )"}>
           <path d="M0-278v-28" stroke="#00E5FF" strokeWidth="6" strokeLinecap="round"/>
@@ -177,13 +186,13 @@ const SharedCore: React.FC = () => {
 
 const PhoneCloud: React.FC = () => {
   const f=useCurrentFrame(); const {fps}=useVideoConfig();
-  const p=show(f,120,138,285,303);
+  const p=beatWindow("tech","ai",f);
   const bob=Math.sin(f/13)*10;
   return <div style={{position:"absolute",left:90,right:90,top:565,height:760,opacity:p,transform:"translateY("+(40*(1-p)+bob)+"px) scale("+(0.9+p*.1)+")"}}>
     <svg viewBox="0 0 900 760" width="100%" height="100%">
       <defs><linearGradient id="phoneGrad" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#173a62"/><stop offset="1" stopColor="#08172b"/></linearGradient></defs>
-      <path d="M340 270 C180 130 70 225 90 335 C-5 390 55 515 165 510 H315" fill="none" stroke="#00E5FF" strokeWidth="5" strokeDasharray="12 14" opacity=".8"/>
-      <path d="M560 270 C700 140 820 225 800 335 C900 390 845 515 735 510 H585" fill="none" stroke="#258BFF" strokeWidth="5" strokeDasharray="12 14" opacity=".8"/>
+      <path d="M340 270 C180 130 70 225 90 335 C-5 390 55 515 165 510 H315" fill="none" stroke="#00E5FF" strokeWidth="5" strokeDasharray="860" strokeDashoffset={860*(1-smooth(f,beatFrame("tech"),beatFrame("tech")+34))} opacity=".9"/>
+      <path d="M560 270 C700 140 820 225 800 335 C900 390 845 515 735 510 H585" fill="none" stroke="#258BFF" strokeWidth="5" strokeDasharray="860" strokeDashoffset={860*(1-smooth(f,beatFrame("tech")+8,beatFrame("tech")+46))} opacity=".85"/>
       <path d="M105 455c-28-32-12-82 31-91 18-55 95-56 120-9 50-8 83 46 55 87 23 42-10 86-58 86H155c-51 0-76-39-50-73Z" fill="#102a49" stroke="#00E5FF" strokeWidth="4"/>
       <path d="M615 455c-28-32-12-82 31-91 18-55 95-56 120-9 50-8 83 46 55 87 23 42-10 86-58 86H665c-51 0-76-39-50-73Z" fill="#102a49" stroke="#258BFF" strokeWidth="4"/>
       <g transform={"translate(450 "+(375+bob)+")"}>
@@ -209,16 +218,16 @@ const PhoneCloud: React.FC = () => {
 
 const NeuralBrain: React.FC = () => {
   const f=useCurrentFrame();
-  const p=show(f,270,288,435,453);
+  const p=beatWindow("ai","code",f);
   const nodes:[number,number][]=[[130,130],[130,300],[130,470],[310,65],[310,220],[310,390],[310,545],[500,130],[500,300],[500,470],[680,220],[680,390]];
   const edges:[number,number][]=[[0,3],[0,4],[1,3],[1,4],[1,5],[2,5],[2,6],[3,7],[3,8],[4,7],[4,8],[4,9],[5,8],[5,9],[6,9],[7,10],[8,10],[8,11],[9,11]];
   return <div style={{position:"absolute",top:565,left:90,right:90,height:760,opacity:p,transform:"scale("+(0.94+p*.06)+") translateY("+(25*(1-p))+"px)"}}>
     <svg viewBox="0 0 850 680" width="100%" height="100%">
       {edges.map(([a,b],i)=><g key={i}>
-        <line x1={nodes[a][0]} y1={nodes[a][1]} x2={nodes[b][0]} y2={nodes[b][1]} stroke="#258BFF" strokeWidth="3" opacity=".48"/>
+        <line x1={nodes[a][0]} y1={nodes[a][1]} x2={nodes[b][0]} y2={nodes[b][1]} stroke="#258BFF" strokeWidth="3" strokeDasharray="260" strokeDashoffset={260*(1-smooth(f,beatFrame("ai")+i*2,beatFrame("ai")+i*2+28))} opacity=".72"/>
         <circle cx={nodes[a][0]+(nodes[b][0]-nodes[a][0])*(((f+i*7)%55)/55)} cy={nodes[a][1]+(nodes[b][1]-nodes[a][1])*(((f+i*7)%55)/55)} r="7" fill="#00E5FF"/>
       </g>)}
-      {nodes.map(([x,y],i)=><g key={"n"+i}><circle cx={x} cy={y} r="16" fill="#102747" stroke="#00E5FF" strokeWidth="4"/><circle cx={x} cy={y} r="5" fill="#fff"/></g>)}
+      {nodes.map(([x,y],i)=><g key={"n"+i}><circle cx={x} cy={y} r={16*smooth(f,beatFrame("ai")+i*3,beatFrame("ai")+i*3+18)} fill="#102747" stroke="#00E5FF" strokeWidth="4"/><circle cx={x} cy={y} r="5" fill="#fff"/></g>)}
       <g transform="translate(405 300)">
         <circle r="115" fill="#0b1a31" stroke="#875CFF" strokeWidth="4" strokeDasharray="10 12"/>
         <path d="M0-68c-30-35-83-12-76 28-37 8-38 59-4 73-4 43 45 58 80 33 35 25 84 10 80-33 34-14 33-65-4-73 7-40-46-63-76-28Z" fill="#258BFF" fillOpacity=".18" stroke="#00E5FF" strokeWidth="5"/>
@@ -229,11 +238,11 @@ const NeuralBrain: React.FC = () => {
 };
 
 const CodeTerminal: React.FC = () => {
-  const f=useCurrentFrame(); const p=show(f,420,438,585,603);
+  const f=useCurrentFrame(); const start=beatFrame("code"); const p=beatWindow("code","results",f);
   const code='const idea = await AI.create({\\n  goal: "build something useful",\\n  language: "Arabic",\\n  tools: ["learn", "create"]\\n});';
-  const visible=code.slice(0,Math.max(0,Math.min(code.length,Math.floor((f-660)*1.15))));
+  const visible=code.slice(0,Math.max(0,Math.min(code.length,Math.floor((f-start-18)*1.55))));
   const py='> npm run build\\n> Project compiled successfully';
-  const terminal=py.slice(0,Math.max(0,Math.min(py.length,Math.floor((f-770)*1.8))));
+  const terminal=py.slice(0,Math.max(0,Math.min(py.length,Math.floor((f-start-115)*2.0))));
   const rotate=f*1.1;
   return <div style={{position:"absolute",top:565,left:58,right:58,opacity:p,transform:"translateY("+(25*(1-p))+"px) scale("+(0.94+p*.06)+")"}}>
     <div style={{height:650,borderRadius:30,overflow:"hidden",background:"#071326",border:"1px solid rgba(0,229,255,.35)",boxShadow:"0 35px 85px rgba(0,0,0,.42)"}}>
@@ -259,13 +268,13 @@ const CodeTerminal: React.FC = () => {
 
 const ValueCards: React.FC = () => {
   const f=useCurrentFrame(); const {fps}=useVideoConfig();
-  const p=show(f,570,588,765,783);
+  const p=beatWindow("results","finale",f);
   const items=[{title:"شروحات عملية",detail:"خطوات واضحة"},{title:"أدوات ذكية",detail:"وقت وجهد أقل"},{title:"مشاريع حقيقية",detail:"تعلّم بالتطبيق"}];
   const bars=[38,54,46,73,65,88,100];
   return <div style={{position:"absolute",top:570,left:52,right:52,opacity:p,transform:"translateY("+(35*(1-p))+"px)"}}>
     <div dir="rtl" lang="ar" style={{fontSize:49,fontWeight:800,color:"#fff",textAlign:"center",marginBottom:35}}>معرفة تتحول إلى إنجاز</div>
     <div style={{display:"flex",justifyContent:"center",gap:16}}>
-      {items.map((item,i)=>{const q=pop(f,875+i*6,fps);return <div key={item.title} style={{width:300,height:190,borderRadius:24,padding:"20px 12px",boxSizing:"border-box",background:"linear-gradient(145deg,#142542,#09172b)",border:"1px solid rgba(0,229,255,.25)",textAlign:"center",opacity:q,transform:"translateY("+interpolate(q,[0,1],[35,0])+"px) scale("+(0.93+q*.07)+")"}}>
+      {items.map((item,i)=>{const q=pop(f,beatFrame("results")+18+i*6,fps);return <div key={item.title} style={{width:300,height:190,borderRadius:24,padding:"20px 12px",boxSizing:"border-box",background:"linear-gradient(145deg,#142542,#09172b)",border:"1px solid rgba(0,229,255,.25)",textAlign:"center",opacity:q,transform:"translateY("+interpolate(q,[0,1],[35,0])+"px) scale("+(0.93+q*.07)+")"}}>
         <svg width="55" height="55" viewBox="0 0 60 60" fill="none" stroke={i===1?"#875CFF":"#00E5FF"} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round">
           {i===0?<><rect x="10" y="8" width="40" height="44" rx="6"/><path d="M19 21h22M19 31h22M19 41h14"/></>:i===1?<><circle cx="30" cy="30" r="21"/><path d="M30 15v16l12 7"/></>:<><path d="M8 10h44v38H8z"/><path d="m17 30 9 9 18-20"/></>}
         </svg>
@@ -276,7 +285,7 @@ const ValueCards: React.FC = () => {
     <div style={{marginTop:34,borderRadius:26,padding:25,background:"#0d1b31",border:"1px solid rgba(37,139,255,.3)"}}>
       <div dir="rtl" style={{fontSize:25,color:"#a7b8d3",textAlign:"center"}}>كل خطوة تصنع فرقاً</div>
       <svg viewBox="0 0 850 210" width="100%" height="210">
-        {bars.map((v,i)=>{const h=v*1.55*smooth(f,880+i*5,935+i*5);return <rect key={i} x={55+i*112} y={190-h} width="60" height={h} rx="12" fill={i===6?"#875CFF":"#258BFF"} opacity=".9"/>})}
+        {bars.map((v,i)=>{const h=v*1.55*smooth(f,beatFrame("results")+42+i*5,beatFrame("results")+78+i*5);return <rect key={i} x={55+i*112} y={190-h} width="60" height={h} rx="12" fill={i===6?"#875CFF":"#258BFF"} opacity=".9"/>})}
         <path d="M25 190h800" stroke="#56708f" strokeWidth="2"/>
       </svg>
     </div>
@@ -285,8 +294,9 @@ const ValueCards: React.FC = () => {
 
 const Finale: React.FC = () => {
   const f=useCurrentFrame(); const {fps}=useVideoConfig();
-  const p=show(f,750,780,1400,1410);
-  const bell=spring({frame:f-1190,fps,config:{damping:7,stiffness:240,mass:.45}});
+  const start=beatFrame("finale");
+  const p=show(f,start,start+24,1340,1350);
+  const bell=spring({frame:f-start-96,fps,config:{damping:7,stiffness:240,mass:.45}});
   return <div style={{position:"absolute",top:510,left:50,right:50,opacity:p,transform:"translateY("+(45*(1-p))+"px) scale("+(0.94+p*.06)+")",textAlign:"center"}}>
     <div style={{margin:"0 auto 24px",width:160,height:160,borderRadius:44,background:"linear-gradient(145deg,#17385f,#09172b)",border:"2px solid #00E5FF",display:"flex",alignItems:"center",justifyContent:"center",boxShadow:"0 0 65px rgba(0,229,255,.2)"}}>
       <svg viewBox="0 0 120 120" width="115" height="115"><path d="M39 35 18 60l21 25M81 35l21 25-21 25M68 24 51 96" fill="none" stroke="#00E5FF" strokeWidth="8" strokeLinecap="round"/></svg>
@@ -340,12 +350,12 @@ export const MainVideo: React.FC = () => {
       </AbsoluteFill>
       <CinematicGrade/>
       <Sequence from={0}><Audio src={staticFile("voiceover.mp3")} volume={1}/></Sequence>
-      <Sequence from={0}><Audio src={staticFile("sfx/impact.wav")} volume={0.11}/></Sequence>
-      <Sequence from={145}><Audio src={staticFile("sfx/whoosh.wav")} volume={0.10}/></Sequence>
-      <Sequence from={360}><Audio src={staticFile("sfx/whoosh.wav")} volume={0.10}/></Sequence>
-      <Sequence from={610}><Audio src={staticFile("sfx/keyboard.wav")} volume={0.355}/></Sequence>
-      <Sequence from={860}><Audio src={staticFile("sfx/whoosh.wav")} volume={0.09}/></Sequence>
-      <Sequence from={1045}><Audio src={staticFile("sfx/chime.wav")} volume={0.174}/></Sequence>
+      <Sequence from={Math.max(0,beatFrame("brand")-3)}><Audio src={staticFile("sfx/impact.wav")} volume={0.24}/></Sequence>
+      <Sequence from={Math.max(0,beatFrame("ai")-3)}><Audio src={staticFile("sfx/whoosh.wav")} volume={0.13}/></Sequence>
+      <Sequence from={Math.max(0,beatFrame("code")-3)}><Audio src={staticFile("sfx/keyboard.wav")} volume={0.22}/></Sequence>
+      <Sequence from={Math.max(0,beatFrame("results")-3)}><Audio src={staticFile("sfx/whoosh.wav")} volume={0.12}/></Sequence>
+      <Sequence from={Math.max(0,beatFrame("finale")+88)}><Audio src={staticFile("sfx/pop.wav")} volume={0.2}/></Sequence>
+      <Sequence from={Math.max(0,beatFrame("finale")-3)}><Audio src={staticFile("sfx/chime.wav")} volume={0.16}/></Sequence>
       <CaptionTrack/>
     </AbsoluteFill>
   );
