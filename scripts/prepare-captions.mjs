@@ -25,7 +25,7 @@ try {
   if(parsed.length){source=parsed;hasSrt=true;}
   else if(process.argv.includes("--require-srt")) throw new Error("subtitles.srt contained no valid cues");
 } catch(error) { if(process.argv.includes("--require-srt")) throw error; console.warn("SRT unavailable: using narration fallback estimates."); }
-const normalize=(v)=>v.toLocaleLowerCase("en").replace(/[ًٌٍَُِّْـ]/g,"").replace(/[أإآ]/g,"ا").replace(/[^p{L}p{N}]+/gu,"");
+const normalize=(v)=>v.toLocaleLowerCase("en").replace(/[ًٌٍَُِّْـ]/g,"").replace(/[أإآ]/g,"ا").replace(/[^\\p{L}\\p{N}]+/gu,"");
 const wordTokens=source.flatMap(cue=>{
   const words=cue.text.split(/\s+/).filter(Boolean);
   const weights=words.map(w=>Math.max(1,w.replace(/[^\p{L}\p{N}]/gu,"").length));
@@ -48,7 +48,7 @@ const concepts=[
  {key:"images",label:"الصور",aliases:["الصور","صورة","صور"],kind:"concept",icon:"Image",color:"#E879F9"},
  {key:"data",label:"البيانات",aliases:["بيانات","بياناتك"],kind:"concept",icon:"Database",color:"#38BDF8"},
  {key:"ideas",label:"الأفكار",aliases:["الأفكار","فكرة","افكار"],kind:"concept",icon:"Lightbulb",color:"#FBBF24"},
- {key:"analysis",label:"التحليل",aliases:["التحليل","تحليل"],kind:"concept",icon:"ChartNoAxesCombined",color:"#FB923C"},
+ {key:"analysis",label:"التحليل",aliases:["التحليل","تحليل"],kind:"concept",icon:"BarChart3",color:"#FB923C"},
  {key:"results",label:"النتائج",aliases:["نتائج","النتائج"],kind:"concept",icon:"TrendingUp",color:"#4ADE80"},
  {key:"learning",label:"التعلّم",aliases:["نتعلم","تعلم"],kind:"concept",icon:"GraduationCap",color:"#60A5FA"},
  {key:"future",label:"المستقبل",aliases:["المستقبل"],kind:"concept",icon:"Rocket",color:"#A78BFA"},
