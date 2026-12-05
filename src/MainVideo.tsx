@@ -23,7 +23,7 @@ const TRANSITION = 12;
 const SCENE = 162;
 const LAST_SCENE = 150;
 
-const enter = (frame: number, delay = 0, stiffness = 125) =>
+const enter = (frame: number, fps: number, delay = 0, stiffness = 125) =>
   spring({ frame: frame - delay, fps, config: { damping: 16, stiffness, mass: 0.8 } });
 const rise = (p: number, distance = 48) => interpolate(p, [0, 1], [distance, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
 
