@@ -4,7 +4,7 @@ import "@fontsource/cairo/700.css";
 import "@fontsource/cairo/800.css";
 import React, { useEffect, useRef, useState } from "react";
 import {
-  AbsoluteFill, Audio, Easing, Sequence, cancelRender, continueRender,
+  AbsoluteFill, Audio, Easing, Sequence, continueRender,
   delayRender, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig,
 } from "remotion";
 import { theme } from "./theme";
@@ -319,7 +319,6 @@ const CinematicGrade: React.FC = () => {
 
 export const MainVideo: React.FC = () => {
   const frame=useCurrentFrame();
-  const {fps}=useVideoConfig();
   const cameraScale=1.015+frame/1350*.055+Math.sin(frame/95)*.006;
   const cameraX=Math.sin(frame/120)*13;
   const cameraY=Math.cos(frame/145)*11;
