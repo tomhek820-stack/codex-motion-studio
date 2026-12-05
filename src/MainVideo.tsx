@@ -250,9 +250,9 @@ const NeuralBrain: React.FC = () => {
 
 const CodeTerminal: React.FC = () => {
   const f=useCurrentFrame(); const start=beatFrame("code"); const p=beatWindow("code","results",f);
-  const code='const idea = await AI.create({\\n  goal: "build something useful",\\n  language: "Arabic",\\n  tools: ["learn", "create"]\\n});';
+  const code='const idea = await AI.create({\n  goal: "build something useful",\n  language: "Arabic",\n  tools: ["learn", "create"]\n});';
   const visible=code.slice(0,Math.max(0,Math.min(code.length,Math.floor((f-start-18)*1.55))));
-  const py='> npm run build\\n> Project compiled successfully';
+  const py='> npm run build\n> Project compiled successfully';
   const terminal=py.slice(0,Math.max(0,Math.min(py.length,Math.floor((f-start-115)*2.0))));
   const rotate=f*1.1;
   return <div style={{position:"absolute",top:565,left:58,right:58,opacity:p,transform:"translateY("+(25*(1-p))+"px) scale("+(0.94+p*.06)+")"}}>
@@ -329,7 +329,7 @@ const ThreeDimensionalStage: React.FC = () => {
   const frame = useCurrentFrame();
   const pulse = 0.72 + Math.sin(frame / 13) * 0.12;
   return (
-    <div style={{position:"absolute",inset:0,opacity:0.72,pointerEvents:"none"}}>
+    <div style={{position:"absolute",inset:0,opacity:0.92,pointerEvents:"none"}}>
       <ThreeCanvas width={1080} height={1920} dpr={0.65} shadows camera={{position:[0,0,8],fov:42}}>
         <ambientLight intensity={0.75}/>
         <pointLight position={[4,5,6]} intensity={18} color="#00E5FF" castShadow/>
@@ -338,12 +338,16 @@ const ThreeDimensionalStage: React.FC = () => {
           <mesh castShadow receiveShadow position={[0,0,0]} rotation={[0.28,0.42,0.12]}>
             <boxGeometry args={[2.35,2.35,0.34]}/>
             <meshStandardMaterial color="#102b4b" metalness={0.86} roughness={0.24}
-              emissive="#075b78" emissiveIntensity={pulse}/>
+              emissive="#087fa3" emissiveIntensity={1.25 + pulse * 0.35}/>
           </mesh>
           <mesh castShadow receiveShadow position={[0,0,0.2]} rotation={[0.28,0.42,0.12]}>
             <boxGeometry args={[1.72,1.72,0.08]}/>
             <meshStandardMaterial color="#07172b" metalness={0.72} roughness={0.3}
-              emissive="#123d69" emissiveIntensity={0.55}/>
+              emissive="#12618b" emissiveIntensity={0.95}/>
+          </mesh>
+          <mesh rotation={[0.28,0.42,0.12]} position={[0,0,-0.34]}>
+            <torusGeometry args={[2.45,0.028,8,96]}/>
+            <meshStandardMaterial color="#00D9FF" emissive="#00D9FF" emissiveIntensity={1.4}/>
           </mesh>
           {Array.from({length:8}).map((_,i)=><mesh key={i}
             position={[Math.cos(i*Math.PI/4)*2.1,Math.sin(i*Math.PI/4)*2.1,Math.sin(frame/24+i)*0.28]}>
