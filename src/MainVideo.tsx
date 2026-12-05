@@ -160,7 +160,7 @@ const Solution: React.FC = () => {
     </svg>
     <div style={{position:"absolute",right:190,bottom:130,display:"flex",gap:22}}>
       {cards.map((c,i)=>{const p=enter(frame, fps,22+i*5);return <div key={c.n} style={{width:245,padding:"24px 25px",borderRadius:24,background:"rgba(20,34,57,.92)",border:"1px solid rgba(255,255,255,.12)",opacity:p,transform:`translateY(${rise(p,44)}px) scale(${.94+p*.06})`,boxShadow:"0 18px 44px rgba(0,0,0,.22)"}}>
-        <div style={{color:theme.colors.primary,fontSize:18,fontWeight:800}}>{c.n}</div><div dir="rtl" style={{color:theme.colors.text,fontSize:27,fontWeight:800,marginTop:8}}>{c.t}</div><div dir="rtl" style={{color:theme.colors.muted,fontSize:19,marginTop:8}}>{c.d}</div>
+        <svg width="54" height="54" viewBox="0 0 64 64" fill="none" stroke={theme.colors.accent} strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round">{i===0 ? <path d="M36 5 15 34h14l-3 25 24-34H35z"/> : i===1 ? <><circle cx="32" cy="32" r="23"/><circle cx="32" cy="32" r="12"/><circle cx="32" cy="32" r="3"/><path d="m44 20 8-8"/></> : <><path d="M9 20h42a5 5 0 0 1 5 5v25a5 5 0 0 1-5 5H13a5 5 0 0 1-5-5V16a7 7 0 0 1 7-7h35"/><path d="M42 34h14"/><circle cx="43" cy="34" r="2" fill={theme.colors.accent}/><path d="m19 32 6 6 12-14"/></>}</svg><div dir="rtl" style={{color:theme.colors.text,fontSize:27,fontWeight:800,marginTop:8}}>{c.t}</div><div dir="rtl" style={{color:theme.colors.muted,fontSize:19,marginTop:8}}>{c.d}</div>
       </div>})}
     </div>
     <Sequence from={20}><Audio src={staticFile("sfx/pop.wav")} volume={0.45}/></Sequence>
