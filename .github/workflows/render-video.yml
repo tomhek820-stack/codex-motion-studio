@@ -37,14 +37,14 @@ jobs:
 
       - name: Render MP4 video
         run: |
-          COMP_ID="\${{ github.event.inputs.composition_id || 'MainVideo' }}"
+          COMP_ID="${{ github.event.inputs.composition_id || 'MainVideo' }}"
           mkdir -p out
           npx remotion render src/index.ts "$COMP_ID" out/MainVideo.mp4 --codec=h264 --crf=16
 
       - name: Verify exact 45-second duration
         run: |
           DURATION="$(ffprobe -v error -show_entries format=duration -of csv=p=0 out/MainVideo.mp4)"
-          echo "Rendered duration: \${DURATION}s"
+          echo "Rendered duration: $DURATIONs"
           awk -v duration="$DURATION" 'BEGIN { if (duration < 44.99 || duration > 45.01) exit 1 }'
 
       - name: Render scene verification frames
