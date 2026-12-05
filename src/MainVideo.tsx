@@ -2,12 +2,12 @@ import "@fontsource/cairo/400.css";
 import "@fontsource/cairo/600.css";
 import "@fontsource/cairo/700.css";
 import "@fontsource/cairo/800.css";
-import React, { useEffect, useRef, useState } from "react";
+import React from "react";
 import {
-  AbsoluteFill, Audio, Easing, Sequence, continueRender,
-  delayRender, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig,
+  AbsoluteFill, Audio, Easing, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig,
 } from "remotion";
 import { theme } from "./theme";
+import { generatedCaptions } from "./generated-captions";
 
 type Caption = { start: number; end: number; text: string };
 const FPS = 30;
@@ -32,53 +32,10 @@ const fallbackCaptions: Caption[] = [
   {start:42.1,end:45,text:"اشترك في أبو محمد تك، ولنكتشف المستقبل معاً"}
 ];
 
-const parseSrt = (raw: string): Caption[] => {
-  const blocks = raw.replace(/\r/g, "").trim().split(/\n\s*\n/);
-  const parsed: Caption[] = [];
-  for (const block of blocks) {
-    const lines = block.split("\n").map((line) => line.trim()).filter(Boolean);
-    const time = lines.find((line) => line.includes("-->"));
-    if (!time) continue;
-    const match = time.match(/(\d{2}):(\d{2}):(\d{2})[,.](\d{3})\s*-->\s*(\d{2}):(\d{2}):(\d{2})[,.](\d{3})/);
-    if (!match) continue;
-    const seconds = (h: string, m: string, s: string, ms: string) =>
-      Number(h) * 3600 + Number(m) * 60 + Number(s) + Number(ms) / 1000;
-    const start = seconds(match[1], match[2], match[3], match[4]);
-    const end = seconds(match[5], match[6], match[7], match[8]);
-    const text = lines.slice(lines.indexOf(time) + 1).join(" ").replace(/<[^>]*>/g, "").trim();
-    if (text && end > start) parsed.push({ start, end, text });
-  }
-  return parsed;
-};
-
 const CaptionTrack: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const [captions, setCaptions] = useState<Caption[]>(fallbackCaptions);
-  const handle = useRef<number | null>(null);
-  if (handle.current === null) handle.current = delayRender("Loading generated Arabic subtitles");
-  useEffect(() => {
-    let alive = true;
-    fetch(staticFile("subtitles.srt"))
-      .then((response) => {
-        if (!response.ok) throw new Error("SRT not generated yet");
-        return response.text();
-      })
-      .then((raw) => {
-        const parsed = parseSrt(raw);
-        if (alive && parsed.length) setCaptions(parsed);
-      })
-      .catch(() => {
-        // Local TypeScript checks and previews remain usable before CI creates the SRT.
-      })
-      .finally(() => {
-        if (handle.current !== null) {
-          continueRender(handle.current);
-          handle.current = null;
-        }
-      });
-    return () => { alive = false; };
-  }, []);
+  const captions: Caption[] = generatedCaptions;
   const active = captions.find((item) => frame / fps >= item.start && frame / fps <= item.end);
   if (!active) return null;
   const start = active.start * fps;
