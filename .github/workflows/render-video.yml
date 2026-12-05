@@ -28,11 +28,26 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Generate Arabic voiceover and fast-paced subtitles
+      - name: Generate Arabic voiceover and fit narration to 42–44 seconds
         run: |
           if [ -s narration.txt ]; then
             pip install --quiet edge-tts
-            edge-tts --voice ar-SA-HamedNeural --rate=+5% --words-in-cue 3 -f narration.txt --write-media public/voiceover.mp3 --write-subtitles public/subtitles.srt
+            mkdir -p public
+            BEST_DIFF=999
+            for RATE in "+5%" "0%" "-5%" "-10%" "-15%" "-20%"; do
+              edge-tts --voice ar-SA-HamedNeural --rate="$RATE" --words-in-cue 3 -f narration.txt --write-media /tmp/voiceover-candidate.mp3 --write-subtitles /tmp/subtitles-candidate.srt
+              DURATION=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 /tmp/voiceover-candidate.mp3)
+              DIFF=$(python3 -c "print(abs(float('$DURATION') - 43.0))")
+              if python3 -c "import sys; sys.exit(0 if float(sys.argv[1]) < float(sys.argv[2]) else 1)" "$DIFF" "$BEST_DIFF"; then
+                cp /tmp/voiceover-candidate.mp3 public/voiceover.mp3
+                cp /tmp/subtitles-candidate.srt public/subtitles.srt
+                BEST_DIFF="$DIFF"
+              fi
+              if python3 -c "import sys; sys.exit(0 if 42.0 <= float(sys.argv[1]) <= 44.0 else 1)" "$DURATION"; then
+                break
+              fi
+            done
+            echo "Voiceover duration fit completed; best difference from 43 seconds: $BEST_DIFF."
           fi
 
       - name: Install dependencies
