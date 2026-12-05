@@ -8,6 +8,13 @@ export const theme = {
     muted: "#AAB8D0",
     grid: "#7E9BCB",
     warning: "#FFB45C",
+    warningSurface: "#3B291D",
+    backgroundMid: "#101A31",
+    backgroundDeep: "#080D1A",
+    surfaceStart: "#22324E",
+    surfaceEnd: "#0C1527",
+    dashboardStart: "#182741",
+    dashboardEnd: "#0A1222",
   },
   fonts: {
     arabic: "Cairo, IBM Plex Sans Arabic, sans-serif",
