@@ -28,35 +28,39 @@ function wavBuffer(duration, sampleFn) {
   header.writeUInt32LE(data.length, 40);
   return Buffer.concat([header, data]);
 }
-
 const noise = (i) => {
   let x = (i + 1) * 0x6D2B79F5;
   x = Math.imul(x ^ (x >>> 15), x | 1);
   x ^= x + Math.imul(x ^ (x >>> 7), x | 61);
   return ((x ^ (x >>> 14)) >>> 0) / 2147483648 - 1;
 };
-
 const files = {
-  "whoosh.wav": wavBuffer(0.72, (t, i, n) => {
-    const p = t / 0.72;
-    const env = Math.sin(Math.PI * p) ** 1.7;
-    const sweep = Math.sin(2 * Math.PI * (170 + 950 * p) * t);
-    return (noise(i) * 0.62 + sweep * 0.38) * env * 0.48;
-  }),
-  "pop.wav": wavBuffer(0.24, (t) => {
-    const env = Math.exp(-t * 20);
-    return (Math.sin(2 * Math.PI * (220 + 680 * Math.exp(-t * 12)) * t) * 0.72 +
-      Math.sin(2 * Math.PI * 1450 * t) * 0.16) * env * 0.62;
-  }),
   "impact.wav": wavBuffer(0.9, (t, i) => {
     const low = Math.sin(2 * Math.PI * (48 + 90 * Math.exp(-t * 8)) * t);
-    const crack = noise(i) * Math.exp(-t * 32);
-    const tail = Math.sin(2 * Math.PI * 58 * t) * Math.exp(-t * 5);
-    return (low * Math.exp(-t * 7) * 0.8 + crack * 0.22 + tail * 0.28) * 0.8;
+    return (low * Math.exp(-t * 7) * .8 + noise(i) * Math.exp(-t * 32) * .22 +
+      Math.sin(2 * Math.PI * 58 * t) * Math.exp(-t * 5) * .28) * .8;
+  }),
+  "whoosh.wav": wavBuffer(.72, (t, i) => {
+    const p = t / .72, env = Math.sin(Math.PI * p) ** 1.7;
+    return (noise(i) * .62 + Math.sin(2 * Math.PI * (170 + 950 * p) * t) * .38) * env * .48;
+  }),
+  "pop.wav": wavBuffer(.24, (t) => {
+    const env = Math.exp(-t * 20);
+    return (Math.sin(2 * Math.PI * (220 + 680 * Math.exp(-t * 12)) * t) * .72 +
+      Math.sin(2 * Math.PI * 1450 * t) * .16) * env * .62;
+  }),
+  "keyboard.wav": wavBuffer(.55, (t, i) => {
+    const pulse = Math.pow(Math.max(0, Math.sin(2 * Math.PI * 13 * t)), 18);
+    return (noise(i) * .5 + Math.sin(2 * Math.PI * 1850 * t) * .5) * pulse * Math.exp(-t * 1.4) * .5;
+  }),
+  "click.wav": wavBuffer(.12, (t, i) => (noise(i) * .55 + Math.sin(2 * Math.PI * 1250 * t) * .45) * Math.exp(-t * 42) * .62),
+  "chime.wav": wavBuffer(1.15, (t) => {
+    const env = Math.exp(-t * 2.8);
+    return (Math.sin(2 * Math.PI * 880 * t) * .55 + Math.sin(2 * Math.PI * 1320 * t) * .3 +
+      Math.sin(2 * Math.PI * 1760 * t) * .15) * env * .48;
   }),
 };
-
 for (const [name, buffer] of Object.entries(files)) {
   await writeFile(new URL(name, output), buffer);
-  console.log(`Generated public/sfx/${name} (${buffer.length} bytes)`);
+  console.log("Generated public/sfx/" + name + " (" + buffer.length + " bytes)");
 }
