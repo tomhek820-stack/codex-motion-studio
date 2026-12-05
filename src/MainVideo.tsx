@@ -9,7 +9,8 @@ import {
   AbsoluteFill, Audio, Easing, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig,
 } from "remotion";
 import { theme } from "./theme";
-import { generatedCaptions, generatedBeats } from "./generated-captions";
+import { generatedCaptions, generatedBeats, generatedWordTriggers } from "./generated-captions";
+import { WordTriggeredTools } from "./WordTriggeredTools";
 
 type Caption = { start: number; end: number; text: string };
 const FPS = 30;
@@ -395,6 +396,7 @@ export const MainVideo: React.FC = () => {
         <ValueCards/>
         <Finale/>
       </AbsoluteFill>
+      <WordTriggeredTools/>
       <CinematicGrade/>
       <Sequence from={0}><Audio src={staticFile(voiceoverAsset)} volume={1}/></Sequence>
       <Sequence from={0}><Audio src={staticFile("sfx/ambient-bed.wav")} volume={0.158}/></Sequence>
@@ -404,6 +406,7 @@ export const MainVideo: React.FC = () => {
       <Sequence from={Math.max(0,beatFrame("results")-3)}><Audio src={staticFile("sfx/whoosh.wav")} volume={0.12}/></Sequence>
       <Sequence from={Math.max(0,beatFrame("finale")+88)}><Audio src={staticFile("sfx/pop.wav")} volume={0.2}/></Sequence>
       <Sequence from={Math.max(0,beatFrame("finale")-3)}><Audio src={staticFile("sfx/chime.wav")} volume={0.16}/></Sequence>
+      {generatedWordTriggers.filter((item) => ["chatgpt","claude","gemini","python","typescript","github"].includes(item.key)).map((item) => <Sequence key={item.key+"-"+item.startFrame} from={Math.max(0,item.startFrame-3)}><Audio src={staticFile(item.key==="chatgpt"?"sfx/impact.wav":item.key==="claude"?"sfx/whoosh.wav":item.key==="gemini"?"sfx/chime.wav":"sfx/click.wav")} volume={item.key==="chatgpt"?0.2:0.14}/></Sequence>)}
       <CaptionTrack/>
     </AbsoluteFill>
   );
