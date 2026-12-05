@@ -4,7 +4,7 @@ import { evolvePath, interpolatePath } from "@remotion/paths";
 import { Circle, Rect, Star } from "@remotion/shapes";
 import {
   BrainCircuit, Cloud, PanelsTopLeft, Code2, Image as ImageIcon, Database, Lightbulb,
-  ChartNoAxesCombined, TrendingUp, GraduationCap, Rocket, Workflow, Sparkles, Globe2,
+  BarChart3, TrendingUp, GraduationCap, Rocket, Workflow, Sparkles, Globe2,
   Network, Layers3, Cpu, ShieldCheck, Terminal, Smartphone, Bot, type LucideIcon,
 } from "lucide-react";
 import { siOpenai, siAnthropic, siGooglegemini, siPython, siTypescript, siGithub } from "simple-icons";
@@ -12,7 +12,7 @@ import { generatedWordTriggers } from "./generated-captions";
 
 type Trigger = typeof generatedWordTriggers[number];
 const clamp={extrapolateLeft:"clamp" as const,extrapolateRight:"clamp" as const};
-const icons:Record<string,LucideIcon>={BrainCircuit,Cloud,PanelsTopLeft,Code2,Image:ImageIcon,Database,Lightbulb,ChartNoAxesCombined,TrendingUp,GraduationCap,Rocket,Workflow,Sparkles,Globe2,Network,Layers3,Cpu,ShieldCheck,Terminal,Smartphone,Bot};
+const icons:Record<string,LucideIcon>={BrainCircuit,Cloud,PanelsTopLeft,Code2,Image:ImageIcon,Database,Lightbulb,BarChart3,TrendingUp,GraduationCap,Rocket,Workflow,Sparkles,Globe2,Network,Layers3,Cpu,ShieldCheck,Terminal,Smartphone,Bot};
 const brands:Record<string,{path:string;hex:string;title:string}>={openai:siOpenai,anthropic:siAnthropic,gemini:siGooglegemini,python:siPython,typescript:siTypescript,github:siGithub};
 const pathA="M 16 80 C 16 25 70 10 100 42 C 130 74 105 132 62 126 C 20 120 14 75 48 55";
 const pathB="M 18 18 L 142 18 L 142 142 L 18 142 Z";
