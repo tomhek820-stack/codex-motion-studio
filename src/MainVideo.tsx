@@ -244,7 +244,7 @@ const ValueCards: React.FC = () => {
 
 const Finale: React.FC = () => {
   const f=useCurrentFrame(); const {fps}=useVideoConfig();
-  const p=show(f,1045,1095,1330,1350);
+  const p=show(f,1045,1095,1400,1410);
   const bell=spring({frame:f-1190,fps,config:{damping:7,stiffness:240,mass:.45}});
   return <div style={{position:"absolute",top:510,left:50,right:50,opacity:p,transform:"translateY("+(45*(1-p))+"px) scale("+(0.94+p*.06)+")",textAlign:"center"}}>
     <div style={{margin:"0 auto 24px",width:160,height:160,borderRadius:44,background:"linear-gradient(145deg,#17385f,#09172b)",border:"2px solid #00E5FF",display:"flex",alignItems:"center",justifyContent:"center",boxShadow:"0 0 65px rgba(0,229,255,.2)"}}>
