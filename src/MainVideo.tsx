@@ -1,3 +1,6 @@
+import "@fontsource/cairo/400.css";
+import "@fontsource/cairo/700.css";
+import "@fontsource/cairo/800.css";
 import React from "react";
 import {
   AbsoluteFill,
