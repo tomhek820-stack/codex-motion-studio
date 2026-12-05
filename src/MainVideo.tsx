@@ -2,24 +2,20 @@ import React from "react";
 import {
   AbsoluteFill,
   Audio,
-  Easing,
   Sequence,
   interpolate,
   spring,
   staticFile,
   useCurrentFrame,
-  useVideoConfig,
 } from "remotion";
 import { TransitionSeries, linearTiming } from "@remotion/transitions";
 import { wipe } from "@remotion/transitions/wipe";
 import { flip } from "@remotion/transitions/flip";
 import { slide } from "@remotion/transitions/slide";
-import { loadFont } from "@remotion/google-fonts/Cairo";
 import { theme } from "./theme";
 
-loadFont();
 
-const { fps } = { fps: 30 };
+const fps = 30;
 const TRANSITION = 12;
 const SCENE = 162;
 const LAST_SCENE = 150;
@@ -154,6 +150,9 @@ const Solution: React.FC = () => {
         <div style={{color:theme.colors.primary,fontSize:18,fontWeight:800}}>{c.n}</div><div dir="rtl" style={{color:theme.colors.text,fontSize:27,fontWeight:800,marginTop:8}}>{c.t}</div><div dir="rtl" style={{color:theme.colors.muted,fontSize:19,marginTop:8}}>{c.d}</div>
       </div>})}
     </div>
+    <Sequence from={20}><Audio src={staticFile("sfx/pop.wav")} volume={0.45}/></Sequence>
+    <Sequence from={25}><Audio src={staticFile("sfx/pop.wav")} volume={0.45}/></Sequence>
+    <Sequence from={30}><Audio src={staticFile("sfx/pop.wav")} volume={0.45}/></Sequence>
     <Texture/>
   </AbsoluteFill>;
 };
