@@ -293,7 +293,7 @@ const CircleReveal = ({children,presentationDirection,presentationProgress}:Tran
 
 const Finale: React.FC = () => {
   const f=useCurrentFrame(); const p=enter(f,4,115);
-  const bell=Math.sin(Math.max(0,f-92)*0.65)*Math.exp(-Math.max(0,f-92)*0.035)*13;
+  const bell=f<92?0:interpolate(spring({frame:f-92,fps:FPS,config:{damping:7,stiffness:250,mass:0.45}}),[0,1],[-18,0]);
   return <AbsoluteFill>
     <Backdrop variant={5}/>
     <div style={{position:"absolute",top:275,left:0,right:0,display:"flex",justifyContent:"center"}}><BrandMark size={300}/></div>
