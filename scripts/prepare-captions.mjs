@@ -1,16 +1,13 @@
 import { readFile, writeFile } from "node:fs/promises";
 
 const fallback = [
-  { start: 0, end: 5.2, text: "في عالم يتغير كل يوم، لم تعد التقنية مجرد أدوات نستخدمها" },
-  { start: 5.2, end: 9.5, text: "بل أصبحت قوة تصنع فرصاً جديدة" },
-  { start: 9.5, end: 14.1, text: "هنا في أبو محمد تك، نأخذك في رحلة داخل المستقبل" },
-  { start: 14.1, end: 19.1, text: "نكتشف أحدث الأجهزة والابتكارات، ونفهم كيف يعمل الذكاء الاصطناعي" },
-  { start: 19.1, end: 24.4, text: "وكيف يحوّل الأفكار إلى حلول تساعدك في حياتك وعملك" },
-  { start: 24.4, end: 29.3, text: "ونقترب من البرمجة خطوة بخطوة، من أول سطر كود" },
-  { start: 29.3, end: 33.5, text: "إلى بناء تطبيقات ومشاريع حقيقية" },
-  { start: 33.5, end: 38.1, text: "ستجد شروحات عملية، وأدوات ذكية، وأفكاراً تختصر وقتك" },
-  { start: 38.1, end: 42.1, text: "إذا كنت شغوفاً بالتقنية، فهذا مكانك" },
-  { start: 42.1, end: 45, text: "اشترك في أبو محمد تك، ولنكتشف المستقبل معاً" },
+  { start: 0, end: 5.5, text: "في عالم يتغير كل يوم، أصبحت التقنية تصنع فرصاً جديدة" },
+  { start: 5.5, end: 9.5, text: "هنا في أبو محمد تك، نكتشف أحدث الأجهزة والابتكارات" },
+  { start: 9.5, end: 16.5, text: "ونفهم الذكاء الاصطناعي وكيف يحوّل الأفكار إلى حلول عملية" },
+  { start: 16.5, end: 24, text: "نقترب من البرمجة خطوة بخطوة، من أول سطر كود إلى بناء تطبيقات حقيقية" },
+  { start: 24, end: 34, text: "نقدم شروحات واضحة، وأدوات ذكية، وأفكاراً تختصر وقتك وتفتح آفاقك" },
+  { start: 34, end: 39, text: "إذا كنت شغوفاً بالتقنية، فهذا مكانك" },
+  { start: 39, end: 45, text: "اشترك في أبو محمد تك، وفعّل الجرس، ولنكتشف المستقبل معاً" },
 ];
 
 const parseSrt = (raw) => {
@@ -42,7 +39,20 @@ try {
   console.warn("SRT is not available locally; using safe fallback captions.");
 }
 
-const output = "/* Generated from public/subtitles.srt by scripts/prepare-captions.mjs. */\n" +
-  "export const generatedCaptions = " + JSON.stringify(captions, null, 2) + " as const;\n";
+const findBeat = (terms, fallback) => {
+  const cue = captions.find((item) => terms.some((term) => item.text.includes(term)));
+  return cue ? cue.start : fallback;
+};
+const beats = {
+  tech: findBeat(["أصبحت التقنية", "التقنية", "الأجهزة", "الابتكارات"], 0),
+  brand: findBeat(["أبو محمد تك", "هنا في"], 5.5),
+  ai: findBeat(["الذكاء الاصطناعي", "الذكاء", "يحوّل الأفكار"], 9.5),
+  code: findBeat(["البرمجة", "سطر كود", "تطبيقات حقيقية"], 16.5),
+  results: findBeat(["شروحات واضحة", "أدوات ذكية", "تختصر وقتك"], 24),
+  finale: findBeat(["اشترك", "فعّل الجرس"], 39),
+};
+const output = "/* Generated from public/subtitles.srt by scripts/prepare-captions.mjs. */\\n" +
+  "export const generatedCaptions = " + JSON.stringify(captions, null, 2) + " as const;\\n" +
+  "export const generatedBeats = " + JSON.stringify(beats, null, 2) + " as const;\\n";
 await writeFile(new URL("../src/generated-captions.ts", import.meta.url), output, "utf8");
-console.log("Prepared " + captions.length + " Arabic caption cues.");
+console.log("Prepared " + captions.length + " Arabic caption cues and six narration-synced visual beats.");
