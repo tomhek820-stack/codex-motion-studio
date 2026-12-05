@@ -19,3 +19,8 @@
 ## 4. Technical Contract
 - Register the main composition in `src/Root.tsx` with ID `MainVideo`.
 - Run `npx tsc --noEmit` to verify zero TypeScript errors before committing.
+
+## 5. Visual-First Explanatory Graphics (Mandatory)
+- NEVER rely on text or subtitles alone. Every scene and every spoken concept MUST feature prominent, center-stage custom SVG icons, animated diagrams, UI mockups, or vector illustrations that visually explain the idea even with sound muted.
+- **Immediate Visual Hook (Frames 0-45):** Start immediately at frame 0 with an animated hero illustration and recognizable SVG icons (before or as the voiceover begins)—never an empty background or plain title card.
+- **One Visual Metaphor Per Beat:** For every 3-5 seconds of narration, animate a distinct, large, high-contrast SVG visual (e.g., animated code window, neural network with moving pulses, smartphone-to-cloud data flow, rising chart bars, interlocking gears, or interactive subscribe bell) scaled clearly in the upper/middle 60% of the canvas, keeping the bottom area clean for Arabic subtitles.
