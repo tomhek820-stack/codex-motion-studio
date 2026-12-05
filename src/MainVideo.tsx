@@ -346,11 +346,11 @@ const ThreeDimensionalStage: React.FC = () => {
               emissive="#12618b" emissiveIntensity={0.95}/>
           </mesh>
           <mesh rotation={[0.28,0.42,0.12]} position={[0,0,-0.34]}>
-            <torusGeometry args={[2.45,0.028,8,96]}/>
+            <torusGeometry args={[1.72,0.028,8,96]}/>
             <meshStandardMaterial color="#00D9FF" emissive="#00D9FF" emissiveIntensity={1.4}/>
           </mesh>
           {Array.from({length:8}).map((_,i)=><mesh key={i}
-            position={[Math.cos(i*Math.PI/4)*2.1,Math.sin(i*Math.PI/4)*2.1,Math.sin(frame/24+i)*0.28]}>
+            position={[Math.cos(i*Math.PI/4)*1.82,Math.sin(i*Math.PI/4)*1.82,Math.sin(frame/24+i)*0.28]}>
             <sphereGeometry args={[0.075,12,12]}/>
             <meshStandardMaterial color="#00E5FF" emissive="#00E5FF" emissiveIntensity={1.8}/>
           </mesh>)}
