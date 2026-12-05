@@ -35,7 +35,7 @@ const Mesh: React.FC<{ variant?: number }> = ({ variant = 0 }) => {
   return (
     <AbsoluteFill style={{ background: theme.colors.background, overflow: "hidden" }}>
       <div style={{ position: "absolute", inset: -180, background:
-        `radial-gradient(ellipse at ${24 + drift / 20}% ${30 + variant * 8}%, ${theme.colors.primary}42, transparent 42%), radial-gradient(ellipse at ${78 - drift / 18}% 76%, ${theme.colors.accent}24, transparent 38%), linear-gradient(135deg, #080D1A, #101A31 55%, #070B15)`,
+        `radial-gradient(ellipse at ${24 + drift / 20}% ${30 + variant * 8}%, ${theme.colors.primary}42, transparent 42%), radial-gradient(ellipse at ${78 - drift / 18}% 76%, ${theme.colors.accent}24, transparent 38%), linear-gradient(135deg, ${theme.colors.backgroundDeep}, ${theme.colors.backgroundMid} 55%, ${theme.colors.background})`,
         transform: `scale(1.12) rotate(${Math.sin(frame / 90) * 2}deg)` }} />
       <svg width="100%" height="100%" viewBox="0 0 1920 1080" style={{ position: "absolute", inset: 0, opacity: 0.17 }}>
         {Array.from({ length: 18 }).map((_, i) => <line key={i} x1={i * 120} y1="0" x2={i * 120 - 180} y2="1080" stroke={theme.colors.grid} strokeWidth="1" />)}
@@ -123,8 +123,8 @@ const Problem: React.FC = () => {
         <span dir="rtl" style={{ color:theme.colors.text, fontSize:23, fontWeight:700 }}>{o.label}</span>
       </div>;
     })}
-    <div style={{ position:"absolute", left:760, top:425, width:92, height:92, borderRadius:22, border:"3px solid #FFB45C", display:"grid", placeItems:"center", transform:`rotate(45deg) scale(${1+Math.sin(frame/6)*.05})`, background:"#3B291D" }}>
-      <svg viewBox="0 0 48 48" width="48" height="48" style={{ transform:"rotate(-45deg)" }}><path d="M24 5 45 42H3Z" fill="none" stroke="#FFB45C" strokeWidth="3"/><path d="M24 17v12M24 35v1" stroke="#FFB45C" strokeWidth="4" strokeLinecap="round"/></svg>
+    <div style={{ position:"absolute", left:760, top:425, width:92, height:92, borderRadius:22, border:"3px solid ${theme.colors.warning}", display:"grid", placeItems:"center", transform:`rotate(45deg) scale(${1+Math.sin(frame/6)*.05})`, background:"${theme.colors.warningSurface}" }}>
+      <svg viewBox="0 0 48 48" width="48" height="48" style={{ transform:"rotate(-45deg)" }}><path d="M24 5 45 42H3Z" fill="none" stroke="${theme.colors.warning}" strokeWidth="3"/><path d="M24 17v12M24 35v1" stroke="${theme.colors.warning}" strokeWidth="4" strokeLinecap="round"/></svg>
     </div>
     <Texture />
   </AbsoluteFill>;
