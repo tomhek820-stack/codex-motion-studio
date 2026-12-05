@@ -49,7 +49,7 @@ const CaptionTrack: React.FC = () => {
   const end = active.end * fps;
   const opacity = interpolate(frame, [start, start + 5, Math.max(start + 6, end - 4), end], [0, 1, 1, 0], clamp);
   const lift = interpolate(frame, [start, start + 8], [24, 0], { easing: Easing.out(Easing.cubic), ...clamp });
-  const words = active.text.split(/\\s+/).filter(Boolean).slice(0, 3);
+  const words = active.text.split(/\s+/).filter(Boolean).slice(0, 3);
   return (
     <div dir="rtl" lang="ar" style={{
       position:"absolute", zIndex:80, left:48, right:48, bottom:178, minHeight:92,
