@@ -28,6 +28,11 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Install FFmpeg tools for audio timing and QA
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
       - name: Generate Arabic voiceover and fit narration to 42–44 seconds
         run: |
           if [ -s narration.txt ]; then
